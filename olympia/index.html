@@ -1150,15 +1150,14 @@ function renderHost() {
     if (q) {
       m += `<div class="panel"><div class="row" style="gap:14px">${h.phase === 'question' ? ringHTML('hrg', 96) : ''}<div class="grow">${qtextHTML(q)}</div>
         <div class="center">${h.phase === 'question' ? `<div class="cnt-big key" id="cnt">${h.stats.answered}/${h.stats.players}</div><div class="muted" style="font-size:12px">${L('đã trả lời', 'answered')}</div>` : ''}</div></div>
-        ${hasOpts(q) ? `<div class="opts" style="margin-top:12px">${q.opts.map((_, i) => optHTML(q, i, 'ABCD'[i] === q.answer ? 'ok' : '', 'disabled').replace('</button>', h.dist ? `<span class="cnt">${h.dist['ABCD'[i]] || 0}</span></button>` : '</button>')).join('')}</div>` : ''}
-        <div style="margin-top:10px">${L('Đáp án', 'Answer')}: <span class="key">${esc(q.answer)}${q.word ? ' – ' + esc(q.word) : ''}</span> ${!hasOpts(q) ? `<span class="muted" style="font-size:12px">(${L('chấp nhận', 'accepts')}: ${esc(h.questions.find(x => x.id === q.id)?.answer || '')})</span>` : ''}</div>
-        ${q.image ? `<div style="margin-top:10px">${imgHTML(q.image)}</div>` : ''}${explainHTML(q)}</div>`;
+        ${hasOpts(q) ? `<div class="opts" style="margin-top:12px">${q.opts.map((_, i) => optHTML(q, i, '', 'disabled').replace('</button>', h.dist ? `<span class="cnt">${h.dist['ABCD'[i]] || 0}</span></button>` : '</button>')).join('')}</div>` : ''}
+        ${q.image ? `<div style="margin-top:10px">${imgHTML(q.image)}</div>` : ''}</div>`;
     }
     if (h.round === 2 && h.r2) {
       m += `<div class="panel"><h3>🧩 ${L('Vượt chướng ngại vật', 'Obstacle course')}</h3>${cwHTML(h.r2, q?.id, 26)}
         <div style="margin-top:12px">${kwHTML(h.r2.kw, 26)}</div>
         <div class="row wrap" style="margin-top:10px"><span class="tag red">🔑 ${h.r2.kw?.guesses || 0} ${L('người đã chốt', 'guesses')}</span>
-        <span class="muted" style="font-size:13px">${L('Từ khóa', 'Keyword')}: <b class="key" style="font-size:15px">${esc(h.questions.find(x => x.qtype === 'KEYWORD')?.answer || '')}</b></span></div>
+        </div>
         <div style="margin-top:10px;max-width:420px">${picHTML(h.r2)}</div></div>`;
     }
     if (['board', 'final', 'lobby'].includes(h.phase)) m += `<div class="panel"><h3>${L('Bảng xếp hạng', 'Leaderboard')}</h3>${lbHTML(h.board)}</div>`;
@@ -1171,7 +1170,7 @@ function renderHost() {
   const kwq = h.questions.find(x => x.qtype === 'KEYWORD');
   $('#hp').innerHTML = h.players.map(p => {
     const a = p.ans; const b = h.board.find(x => x.id === p.id);
-    const an = a ? `<span class="an ${a.correct === true ? 'ok' : a.correct === false ? 'bad' : ''}">${esc(String(a.answer).slice(0, 10))}${a.star ? '⭐' : ''}</span>` : (h.phase === 'question' ? '<span class="an" style="opacity:.4">…</span>' : '');
+    const an = a ? `<span class="an">${esc(String(a.answer).slice(0, 10))}${a.star ? '⭐' : ''}</span>` : (h.phase === 'question' ? '<span class="an" style="opacity:.4">…</span>' : '');
     return `<div class="pi"><span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.name)}</span>${h.round === 2 && p.kw_done ? '🔑' : ''}${an}<span class="key" style="font-size:14px">${b ? b.total : 0}</span><button class="x" title="kick" onclick="kick('${p.id}','${esc(p.name).replace(/'/g, '')}')">✕</button></div>`;
   }).join('') || `<div class="muted">${L('Chưa có ai vào phòng', 'No players yet')}</div>`;
   tick();
