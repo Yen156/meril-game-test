@@ -65,9 +65,9 @@ body.screen #stage .wall,body.screen #stage .stars,body.screen #stage .icons{dis
 .mlogo{height:clamp(26px,4.4vh,54px);width:auto;display:block;filter:drop-shadow(0 0 10px rgba(110,225,255,.55))}
 .sv .top .mplate{padding:.7vh 1.1vw;border-radius:10px;background:rgba(255,255,255,.1);border:1.5px solid rgba(160,225,255,.55);box-shadow:0 0 18px rgba(39,215,255,.35),inset 0 0 14px rgba(39,215,255,.18)}
 body.screen .sv{padding-bottom:calc(var(--stg,0vh) + 1.2vh)}
-body.screen .sv .qimg{max-height:calc(62vh - var(--stg,0vh))}
-body.screen .sv .side .explain{max-height:calc(34vh - var(--stg,0vh)*.5);overflow:auto}
-body.screen .sv .side .panel{max-height:calc(40vh - var(--stg,0vh)*.6)}
+body.screen .sv .qimg{max-height:calc(50vh - var(--stg,0vh))}
+body.screen .sv .side .explain{max-height:none;flex:0 0 auto;overflow:visible}
+body.screen .sv .side .panel{max-height:calc(36vh - var(--stg,0vh)*.7)}
 #pods{position:fixed;left:0;right:0;bottom:0;height:var(--stg);z-index:2;pointer-events:none;display:none}
 body.screen #pods{display:block}
 #pods.off{display:none!important}
