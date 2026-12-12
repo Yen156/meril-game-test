@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06217a">
+<script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<title>[TEST] Đường lên đỉnh Olympia – Meril</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#031040;--deep:#06217a;--blue:#0b44d8;--elec:#1e6bff;--cyan:#27d7ff;--ice:#bff3ff;
+  --lime:#b9ff3a;--red:#e8202c;--gold:#ffd23f;--white:#fff;
+  --glass:linear-gradient(180deg,rgba(14,52,170,.88),rgba(4,22,92,.92));
+  --line:rgba(98,214,255,.65);
+  --f:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --num:'Orbitron','Be Vietnam Pro',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--f);color:#fff;background:var(--navy);overflow-x:hidden;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:0}
+input,select{font-family:inherit}
+
+/* ===== STAGE BACKGROUND (studio look) ===== */
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%,#1a63ff 0%,#0a35b8 32%,#061f78 60%,#030f3d 100%)}
+#stage .rays{position:absolute;left:50%;top:26%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(120,220,255,.10) 0 4deg,transparent 4deg 15deg);
+  animation:spin 90s linear infinite;mask-image:radial-gradient(circle,#000 0,transparent 55%)}
+#stage .rings{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:min(70vmin,620px);aspect-ratio:1}
+#stage .rings i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(110,225,255,.45);
+  box-shadow:0 0 30px rgba(39,215,255,.35),inset 0 0 30px rgba(39,215,255,.25)}
+#stage .rings i:nth-child(2){inset:9%;border:6px dashed rgba(185,255,58,.35);animation:spin 40s linear infinite}
+#stage .rings i:nth-child(3){inset:18%;border-color:rgba(255,255,255,.35);animation:spin 26s linear infinite reverse;border-style:dotted;border-width:4px}
+#stage .rings i:nth-child(4){inset:28%;background:radial-gradient(circle,rgba(39,215,255,.35),transparent 70%);border-color:rgba(39,215,255,.7)}
+#stage .floor{position:absolute;left:-60%;right:-60%;bottom:-6%;height:52%;transform:perspective(520px) rotateX(63deg);transform-origin:50% 100%;
+  background-color:#d9e7ff;
+  background-image:linear-gradient(rgba(16,86,255,.95) 4px,transparent 4px),linear-gradient(90deg,rgba(16,86,255,.95) 4px,transparent 4px);
+  background-size:130px 130px;background-position:center top;
+  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85) 20%,transparent 92%);mask-image:linear-gradient(to top,rgba(0,0,0,.85) 20%,transparent 92%);opacity:.5}
+#stage .dia{position:absolute;top:18%;width:min(22vmin,200px);aspect-ratio:1;transform:rotate(45deg);border:3px solid rgba(255,255,255,.55);
+  background:radial-gradient(circle,rgba(39,215,255,.55),rgba(11,68,216,.4) 60%,rgba(3,16,64,.6));
+  box-shadow:0 0 40px rgba(39,215,255,.45),inset 0 0 25px rgba(255,255,255,.3);opacity:.55}
+#stage .dia::after{content:"";position:absolute;inset:16%;border:2px dashed rgba(185,255,58,.6);animation:spin 18s linear infinite}
+#stage .dia.l{left:3%}#stage .dia.r{right:3%}
+body.play #stage .dia,body.play #stage .rays{display:none}
+body.play #stage .rings{top:9%;width:80vmin;opacity:.45}
+body.host #stage .floor,body.admin #stage .floor{opacity:.18}
+@keyframes spin{to{transform:rotate(360deg)}}
+#stage .rings i:nth-child(2),#stage .rings i:nth-child(3){transform-origin:50% 50%}
+
+#app{position:relative;z-index:1;min-height:100vh}
+
+/* ===== COMMON UI ===== */
+.panel{background:var(--glass);border:2px solid var(--line);border-radius:18px;
+  box-shadow:0 0 28px rgba(39,215,255,.28),inset 0 0 26px rgba(39,215,255,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;font-weight:800;font-size:16px;
+  color:#04206b;background:linear-gradient(180deg,#fff,#c9f3ff);box-shadow:0 0 0 2px rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.35);letter-spacing:.3px}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:linear-gradient(180deg,#ff4a55,#c4111c);color:#fff}
+.btn.lime{background:linear-gradient(180deg,#e4ff9a,#9ef01a);color:#0b2a00}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 0 0 2px rgba(150,230,255,.5)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.inp{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(2,14,60,.75);color:#fff;font-size:18px;font-weight:700;outline:none}
+.inp:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(185,255,58,.25)}
+.inp::placeholder{color:rgba(200,230,255,.5);font-weight:500}
+.sub-en{opacity:.72;font-weight:500}
+.bi .vi{font-weight:800}
+.bi .en{font-weight:500;opacity:.78;font-size:.82em;margin-top:.25em;color:var(--ice)}
+.muted{opacity:.7}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.hide{display:none!important}
+.tag{display:inline-block;line-height:1.35;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.6px;
+  background:rgba(39,215,255,.15);border:1.5px solid var(--line);color:var(--ice);text-transform:uppercase}
+.tag.red{background:rgba(232,32,44,.25);border-color:#ff7a82;color:#fff}
+.tag.lime{background:rgba(185,255,58,.18);border-color:var(--lime);color:var(--lime)}
+.tag.gold{background:rgba(255,210,63,.18);border-color:var(--gold);color:var(--gold)}
+
+/* brand */
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
+.brand .t1{font-weight:900;letter-spacing:2px;font-size:clamp(15px,2.2vw,22px);color:var(--ice);text-shadow:0 0 12px rgba(39,215,255,.7)}
+.brand .t2{font-family:var(--num);font-weight:900;font-size:clamp(40px,8vw,110px);letter-spacing:4px;
+  background:linear-gradient(180deg,#fff 30%,#9fe9ff 60%,#3db7ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(39,215,255,.75))}
+.brand .t3{margin-top:10px;padding:6px 18px;border-radius:6px;background:var(--red);font-weight:900;letter-spacing:3px;font-size:clamp(12px,1.6vw,20px);
+  box-shadow:0 0 22px rgba(232,32,44,.6);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.meril{font-weight:900;letter-spacing:1px;color:#fff}
+.meril b{color:var(--red)}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg,rgba(3,16,64,.92),rgba(3,16,64,.55));backdrop-filter:blur(6px);border-bottom:1px solid rgba(98,214,255,.25)}
+.bar .logo{font-weight:900;font-size:14px;letter-spacing:1px;line-height:1.05}
+.bar .logo small{display:block;font-size:10px;color:var(--red);letter-spacing:2px}
+.langsw{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.langsw button{background:transparent;color:#fff;font-weight:800;font-size:12px;padding:6px 9px}
+.langsw button.on{background:#fff;color:var(--deep)}
+.net{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.net.off{background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* timer ring */
+.ring{position:relative;width:var(--sz,110px);height:var(--sz,110px);flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bgc{fill:rgba(3,16,64,.85);stroke:rgba(255,255,255,.18);stroke-width:8}
+.ring .fg{fill:none;stroke:var(--lime);stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--lime));transition:stroke .3s}
+.ring .fg.warn{stroke:var(--red);filter:drop-shadow(0 0 10px var(--red))}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;font-size:calc(var(--sz,110px)*.36)}
+.ring .num.warn{color:#ff8a90;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+
+/* options */
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 18px 14px 14px;min-height:62px;color:#fff;
+  background:linear-gradient(180deg,rgba(18,70,210,.95),rgba(6,30,120,.95));border:2px solid var(--line);border-radius:14px;
+  box-shadow:0 0 16px rgba(39,215,255,.25);font-size:17px;transition:transform .12s,background .2s}
+.opt .k{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;font-size:18px;
+  color:var(--deep);background:#fff;transform:rotate(45deg);border-radius:6px;box-shadow:0 0 12px rgba(255,255,255,.6)}
+.opt .k span{transform:rotate(-45deg)}
+.opt .bi{flex:1}
+.opt:not(:disabled):active{transform:scale(.98)}
+.opt.sel{background:linear-gradient(180deg,#fff,#d7f6ff);color:var(--deep);border-color:#fff}
+.opt.sel .bi .en{color:#1d4fa8}
+.opt.sel .k{background:var(--deep);color:#fff}
+.opt.ok{background:linear-gradient(180deg,#d8ff8c,#8fe214);color:#0c2a00;border-color:#efffc9;box-shadow:0 0 30px rgba(185,255,58,.8)}
+.opt.ok .bi .en{color:#1f4700}
+.opt.bad{background:linear-gradient(180deg,#ff5b65,#b30f19);border-color:#ffb3b8}
+.opt.dim{opacity:.45}
+.opt .cnt{font-family:var(--num);font-weight:900;font-size:15px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.25)}
+
+/* question card */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qtext{font-size:21px;line-height:1.35}
+.qimg{display:block;width:100%;max-height:42vh;object-fit:contain;background:#fff;border-radius:12px;border:2px solid rgba(255,255,255,.7);cursor:zoom-in;box-shadow:0 0 22px rgba(39,215,255,.4)}
+.explain{border-left:4px solid var(--lime);background:rgba(185,255,58,.08);padding:12px 14px;border-radius:10px;font-size:15px}
+.result{font-size:30px;font-weight:900;text-align:center}
+.result.ok{color:var(--lime);text-shadow:0 0 20px rgba(185,255,58,.7)}
+.result.bad{color:#ff8a90}
+.pts{font-family:var(--num);font-weight:900}
+
+/* countdown overlay */
+.pre{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(3,16,64,.75);backdrop-filter:blur(4px)}
+.pre .n{font-family:var(--num);font-weight:900;font-size:min(40vw,260px);color:#fff;text-shadow:0 0 50px var(--cyan);animation:pop .9s ease-out infinite}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(.8);opacity:.2}}
+
+/* crossword */
+.cw{display:flex;flex-direction:column;gap:var(--g,8px)}
+.cw .r{display:flex;align-items:center;gap:var(--g,8px)}
+.cw .no{flex:none;width:var(--c,34px);height:var(--c,34px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-family:var(--num);
+  background:rgba(255,255,255,.12);border:2px solid var(--line);font-size:calc(var(--c,34px)*.45)}
+.cw .r.cur .no{background:var(--lime);color:#0b2a00;box-shadow:0 0 16px var(--lime)}
+.cw .r.done .no{background:#fff;color:var(--deep)}
+.cw .cells{display:flex;gap:4px;flex-wrap:nowrap}
+.cw .c{width:var(--c,34px);height:var(--c,34px);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;font-size:calc(var(--c,34px)*.5);
+  border-radius:6px;background:rgba(255,255,255,.95);color:var(--deep);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.cw .r:not(.done) .c{background:rgba(40,110,255,.55);color:transparent;border:1.5px solid rgba(160,235,255,.6)}
+.cw .r.cur:not(.done) .c{background:rgba(185,255,58,.25);border-color:var(--lime);animation:blink 1.2s infinite}
+.cw .c.kw{background:var(--gold)!important;color:#3a2600!important}
+.cw .r:not(.done) .c.kw{background:rgba(255,210,63,.45)!important}
+.kwbox{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.kwbox span{width:var(--c,34px);height:calc(var(--c,34px)*1.15);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;
+  font-size:calc(var(--c,34px)*.55);border-radius:6px;background:rgba(232,32,44,.85);border:2px solid #ff9aa0;box-shadow:0 0 14px rgba(232,32,44,.6)}
+.kwbox span.sp{background:transparent;border-color:transparent;box-shadow:none;width:calc(var(--c,34px)*.4)}
+.kwbox.open span:not(.sp){background:#fff;color:#b30f19;border-color:#fff;animation:flip .6s both}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.pic{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 30px rgba(39,215,255,.6);background:#fff}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic .tile{position:absolute;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;font-size:clamp(20px,4vw,54px);color:#fff;
+  background:linear-gradient(135deg,#0b44d8,#06217a);border:2px solid rgba(160,235,255,.8);transition:opacity .9s,transform .9s}
+.pic .tile.gone{opacity:0;transform:scale(1.25) rotate(8deg)}
+.pic .t1{left:0;top:0;width:50%;height:50%}.pic .t2{right:0;top:0;width:50%;height:50%}
+.pic .t3{left:0;bottom:0;width:50%;height:50%}.pic .t4{right:0;bottom:0;width:50%;height:50%}
+.pic .t5{left:30%;top:28%;width:40%;height:44%;border-radius:12px;background:linear-gradient(135deg,#e8202c,#8d0a12);border-color:#ffc1c5;z-index:2}
+
+/* leaderboard */
+.lb{display:flex;flex-direction:column;gap:7px}
+.lb .it{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(98,214,255,.35)}
+.lb .it.me{background:rgba(185,255,58,.18);border-color:var(--lime)}
+.lb .rk{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;border-radius:8px;background:rgba(255,255,255,.15);transform:rotate(45deg)}
+.lb .rk span{transform:rotate(-45deg)}
+.lb .it.g1 .rk{background:var(--gold);color:#3a2600;box-shadow:0 0 16px var(--gold)}
+.lb .it.g2 .rk{background:#e8f1ff;color:var(--deep)}
+.lb .it.g3 .rk{background:#ff9d5c;color:#3a1500}
+.lb .nm{flex:1;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .sc{font-family:var(--num);font-weight:900;font-size:22px;color:var(--lime)}
+.lb .rs{font-size:12px;opacity:.75;white-space:nowrap}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.podium .p{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(28vw,240px)}
+.podium .p .nm{font-weight:900;font-size:clamp(16px,2.4vw,28px);text-align:center;line-height:1.1}
+.podium .p .sc{font-family:var(--num);font-weight:900;color:var(--lime);font-size:clamp(16px,2.4vw,30px)}
+.podium .p .blk{width:100%;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-family:var(--num);font-weight:900;font-size:clamp(30px,5vw,70px);
+  border-radius:12px 12px 0 0;background:linear-gradient(180deg,#ffffff,#b8d4ff);color:var(--deep);box-shadow:0 0 30px rgba(39,215,255,.6)}
+.podium .p1 .blk{height:min(30vh,230px);background:linear-gradient(180deg,#fff3b0,#ffc61a);color:#4a3000}
+.podium .p2 .blk{height:min(22vh,170px)}
+.podium .p3 .blk{height:min(16vh,120px);background:linear-gradient(180deg,#ffe0c7,#ff944d);color:#4a1c00}
+
+/* round intro */
+.rintro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;animation:zin .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes zin{from{transform:scale(.6);opacity:0}}
+.rintro .dm{width:min(34vmin,200px);aspect-ratio:1;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:4px solid #fff;border-radius:18px;
+  background:radial-gradient(circle,#27d7ff,#0b44d8 60%,#06217a);box-shadow:0 0 60px rgba(39,215,255,.8)}
+.rintro .dm span{transform:rotate(-45deg);font-family:var(--num);font-weight:900;font-size:min(16vmin,96px)}
+.rintro .nm{font-weight:900;font-size:clamp(30px,6vw,84px);letter-spacing:2px;text-shadow:0 0 24px rgba(39,215,255,.8);line-height:1}
+.rintro > .en{font-family:var(--num);font-weight:800;letter-spacing:6px;color:var(--lime);font-size:clamp(14px,2.4vw,30px)}
+.rintro .rule{max-width:900px;font-size:clamp(14px,1.8vw,22px);line-height:1.5;padding:14px 22px}
+
+/* modal / toast / zoom */
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:12px}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(1,8,35,.75);display:none;align-items:center;justify-content:center;padding:18px}
+#modal.on{display:flex}#modal .panel{max-width:460px;width:100%;padding:22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:12px 20px;border-radius:999px;background:#fff;color:var(--deep);font-weight:800;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
+#toast.on{opacity:1}#toast.err{background:var(--red);color:#fff}
+
+/* ===== PLAYER (mobile) ===== */
+.pv{max-width:560px;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.pv .card{padding:16px}
+.timebar{height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.timebar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--cyan));box-shadow:0 0 12px var(--lime);width:100%}
+.timebar i.warn{background:var(--red)}
+.star{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px dashed var(--gold);background:rgba(255,210,63,.08);cursor:pointer;color:#fff;width:100%;text-align:left}
+.star.on{background:linear-gradient(90deg,rgba(255,210,63,.4),rgba(255,210,63,.12));border-style:solid;box-shadow:0 0 22px rgba(255,210,63,.5)}
+.star .s{font-size:30px;filter:drop-shadow(0 0 8px var(--gold))}
+.locked{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;text-align:center}
+.locked .big{font-family:var(--num);font-weight:900;font-size:44px;color:var(--lime);text-shadow:0 0 18px var(--lime)}
+
+/* ===== SCREEN (projector) ===== */
+.sv{height:100vh;display:flex;flex-direction:column;padding:2.2vh 2.4vw;gap:2vh;overflow:hidden}
+.sv .top{display:flex;align-items:center;gap:1.4vw}
+.sv .top .ttl{font-weight:900;letter-spacing:2px;font-size:clamp(14px,1.6vw,26px);line-height:1.05}
+.sv .top .ttl small{display:block;font-size:.55em;color:#ff6b73;letter-spacing:4px}
+.sv .main{flex:1;min-height:0;display:flex;gap:2vw}
+.sv .qbox{flex:1.25;display:flex;flex-direction:column;gap:2vh;min-width:0}
+.sv .side{flex:1;display:flex;flex-direction:column;gap:2vh;min-width:0;align-items:stretch;justify-content:center}
+.sv .qtext{font-size:clamp(20px,2.5vw,44px)}
+.sv .opt{font-size:clamp(16px,1.7vw,30px);min-height:clamp(56px,9vh,110px)}
+.sv .opt .k{width:clamp(36px,3vw,58px);height:clamp(36px,3vw,58px);font-size:clamp(16px,1.6vw,28px)}
+.sv .opts{grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw}
+.sv .qimg{max-height:60vh}
+.sv .opts.long .opt{font-size:clamp(13px,1.2vw,21px);min-height:auto;padding:10px 14px 10px 10px}
+.sv .opts.long .opt .bi .en{font-size:.85em}
+.sv .main{min-height:0;overflow:hidden}
+.sv .side .explain{max-height:30vh;overflow:auto}
+.opts.long .opt{font-size:15px}
+.sv .explain{font-size:clamp(15px,1.45vw,26px)}
+.sv .qbox{justify-content:center}
+.hv .qimg{max-height:240px}
+.champ{font-weight:900;font-size:clamp(28px,4.5vw,76px);text-align:center;color:var(--gold);text-shadow:0 0 30px rgba(255,210,63,.8);line-height:1.05}
+.sv .cnt-big{font-family:var(--num);font-weight:900;font-size:clamp(24px,3vw,54px)}
+.lobby-s{flex:1;display:flex;align-items:center;justify-content:center;gap:4vw}
+.qr{background:#fff;padding:14px;border-radius:18px;box-shadow:0 0 40px rgba(39,215,255,.7)}
+.qr svg{display:block;width:min(34vh,360px);height:min(34vh,360px)}
+.code{font-family:var(--num);font-weight:900;font-size:clamp(40px,6vw,96px);letter-spacing:10px;color:#fff;text-shadow:0 0 24px var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1200px}
+.chip{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid var(--line);font-weight:800;font-size:clamp(14px,1.4vw,22px);animation:zin .5s both}
+.sound-gate{position:fixed;right:16px;bottom:16px;z-index:40}
+
+/* ===== HOST ===== */
+.hv{display:grid;grid-template-columns:330px 1fr 320px;gap:14px;padding:14px;align-items:start}
+.hv .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hv .panel{padding:14px}
+.hv h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ice);margin-bottom:8px}
+.ql{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto;padding-right:4px}
+.ql .rh{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-weight:900;color:var(--lime);font-size:13px;letter-spacing:1px}
+.ql .qi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(98,214,255,.25);font-size:13px}
+.ql .qi.cur{border-color:var(--lime);background:rgba(185,255,58,.14)}
+.ql .qi.done{opacity:.55}
+.ql .qi .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 200px);overflow:auto}
+.pl .pi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px}
+.pl .dot{width:9px;height:9px;border-radius:50%;background:#556;flex:none}.pl .dot.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.pl .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .an{font-family:var(--num);font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.12)}
+.pl .an.ok{background:var(--lime);color:#0b2a00}.pl .an.bad{background:var(--red)}
+.pl .x{background:transparent;color:#ff8a90;font-size:16px;padding:0 4px}
+.nextbtn{width:100%;padding:18px;font-size:19px;border-radius:16px}
+.ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctrl .btn{border-radius:12px;padding:11px 8px;font-size:13px}
+.key{font-family:var(--num);font-weight:900;color:var(--lime);font-size:22px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid rgba(98,214,255,.2);text-align:left;vertical-align:top}
+table.t th{color:var(--ice);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.warnrow{color:#ffb3b8}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gal .g{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;color:var(--deep);font-size:12px;font-weight:700}
+.gal .g img{width:100%;height:100px;object-fit:contain;display:block;background:#fff}
+.gal .g div{padding:6px 8px;word-break:break-all}
+.av{max-width:1200px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.av .panel{padding:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs .btn.on{background:var(--lime);color:#0b2a00}
+.thumb{width:70px;height:44px;object-fit:contain;background:#fff;border-radius:4px}
+
+@media (max-width:1100px){.hv{grid-template-columns:1fr}.ql,.pl{max-height:none}}
+@media (max-width:420px){.qtext{font-size:18px}.opt{font-size:15px;min-height:56px}.opt .k{width:34px;height:34px;font-size:15px}}
+</style>
+</head>
+<body>
+<div id="stage"><div class="rays"></div><div class="rings"><i></i><i></i><i></i><i></i></div><div class="dia l"></div><div class="dia r"></div><div class="floor"></div></div>
+<div id="app"></div>
+<div id="zoom" onclick="this.classList.remove('on')"><img alt=""></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="lib/qrcode.js"></script>
+<script>
+/* ===================== CONFIG ===================== */
+const CFG = { url: 'https://apoynhsnkcaykwxgnqnf.supabase.co', key: 'sb_publishable_2--oEFy4Bh2uwZu16dSI6w_KWRdW8FY' };
+if (CFG.url.startsWith('__')) CFG.url = location.origin;   // chạy thử nội bộ
+const IMG_LIST = ["3d_healing.jpg", "burst_reservoir_release.jpg", "clinical_study_design.jpg", "dcb_classification.jpg", "dcb_only_strategy.jpg", "dcb_use_cases.jpg", "deep_tissue_penetration.jpg", "design_philosophy_70pct.jpg", "drug_layer.jpg", "indication.jpg", "kw_3d_healing_hidden.jpg", "mozec_platform.jpg", "p_balloon.jpg", "p_cross_section.jpg", "p_drug_layer_arc.jpg", "p_hero.jpg", "p_platform.jpg", "p_sandwich_balloon.jpg", "p_sls_micro.jpg", "p_trifold.jpg", "paclitaxel_vs_sirolimus.jpg", "protective_layer.jpg", "ptca1_comparison.jpg", "ptca1_conclusions.jpg", "ptca1_km_lll.jpg", "ptca1_safety_outcomes.jpg", "q_70pct_hidden.jpg", "q_dcb_strategy_hidden.jpg", "q_dcb_usecase_hidden.jpg", "q_deep_tissue_hidden.jpg", "q_efs_hidden.jpg", "q_mace_hidden.jpg", "q_moa_hidden.jpg", "q_np_rbp_hidden.jpg", "q_predil_hidden.jpg", "q_size_matrix.jpg", "q_sls_size_hidden.jpg", "sandwich_design.jpg", "seb_overview.jpg", "size_matrix.jpg", "sls_particle_size.jpg", "sls_technology.jpg", "technical_specification.jpg", "trifold_concept.jpg", "why_dcb.jpg"];
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const QS = new URLSearchParams(location.search);
+const PAGE = QS.get('p') || 'play';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const imgUrl = n => !n ? '' : /^(https?:|data:)/.test(n) ? n : 'img/' + n;
+const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+
+let OFF = null, BEST = 1e9;
+function sync(now, t0, t1) {
+  const rtt = t1 - t0, o = Date.parse(now) - (t0 + t1) / 2;
+  if (OFF === null || rtt < BEST * 1.3 || Math.abs(o - OFF) > 2000) { OFF = OFF === null ? o : OFF * .6 + o * .4; BEST = Math.min(BEST, rtt) }
+}
+const snow = () => Date.now() + (OFF || 0);
+
+async function rpc(fn, args) {
+  const t0 = Date.now();
+  const r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args || {})
+  });
+  const t1 = Date.now();
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+  if (j && j.now) sync(j.now, t0, t1);
+  return j;
+}
+
+function toast(msg, err) { const t = $('#toast'); t.innerHTML = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600) }
+function zoom(src) { if (!src) return; $('#zoom img').src = src; $('#zoom').classList.add('on') }
+function modal(html, buttons) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="panel">${html}<div class="row" style="justify-content:flex-end;margin-top:18px;gap:10px">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.t}</button>`).join('')}</div></div>`;
+    m.classList.add('on');
+    m.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { m.classList.remove('on'); res(buttons[+b.dataset.i].v) });
+  });
+}
+const confirmBox = (html, ok = 'OK', cls = 'red') => modal(html, [{ t: L('Huỷ', 'Cancel'), cls: 'ghost', v: false }, { t: ok, cls, v: true }]);
+
+/* ===================== LANGUAGE ===================== */
+let LANG = store.get('oly_lang'); // null = theo phòng
+let S = null;
+const mode = () => LANG || (S && S.lang) || 'bi';
+function L(vi, en) { const m = mode(); return m === 'vi' ? vi : m === 'en' ? en : `<span>${vi} <span class="sub-en">/ ${en}</span></span>` }
+function Lt(vi, en) { const m = mode(); return m === 'vi' ? vi : m === 'en' ? en : `${vi} / ${en}` }
+function B(vi, en, cls = '') {
+  vi = vi || ''; en = en || ''; const m = mode();
+  if (!vi && !en) return '';
+  if (m === 'vi' || !en || vi === en) return `<div class="bi ${cls}"><div class="vi">${esc(vi || en)}</div></div>`;
+  if (m === 'en' || !vi) return `<div class="bi ${cls}"><div class="vi">${esc(en || vi)}</div></div>`;
+  return `<div class="bi ${cls}"><div class="vi">${esc(vi)}</div><div class="en">${esc(en)}</div></div>`;
+}
+function langSwitch(cb) {
+  const m = LANG || 'auto';
+  const opts = [['vi', 'VI'], ['bi', 'VI+EN'], ['en', 'EN']];
+  return `<div class="langsw">${opts.map(([k, t]) => `<button class="${mode() === k ? 'on' : ''}" onclick="setLang('${k}')">${t}</button>`).join('')}</div>`;
+}
+let onLang = () => { };
+function setLang(k) { LANG = k; store.set('oly_lang', k); onLang() }
+
+const ROUNDS = {
+  1: { vi: 'KHỞI ĐỘNG', en: 'WARM-UP', rv: '8 câu trắc nghiệm · 15 giây/câu · Trả lời đúng +10 điểm', re: '8 multiple-choice questions · 15 seconds each · Correct answer +10 points' },
+  2: { vi: 'VƯỢT CHƯỚNG NGẠI VẬT', en: 'OBSTACLE COURSE', rv: '4 hàng ngang · 20 giây/hàng · đúng +5 điểm/hàng · TỪ KHÓA: 20 điểm + 5 điểm cho mỗi hàng chưa mở. Chỉ được chốt từ khóa 1 lần – sau khi chốt không trả lời hàng ngang nữa. Tối đa 40 điểm', re: '4 clues · 20 seconds each · correct +5 points each · KEYWORD: 20 points + 5 for every clue not yet opened. Only one keyword guess – after that you cannot answer clues. Maximum 40 points' },
+  3: { vi: 'TĂNG TỐC', en: 'ACCELERATION', rv: '5 câu · 30 giây/câu · Đúng nhanh nhất 40 – nhì 30 – ba 20 – các bạn đúng còn lại 10 điểm', re: '5 questions · 30 seconds · Fastest correct 40 – 2nd 30 – 3rd 20 – other correct answers 10 points' },
+  4: { vi: 'VỀ ĐÍCH', en: 'FINISH LINE', rv: '5 câu 10 / 20 / 30 điểm · ⭐ Ngôi sao hy vọng (1 lần): đúng nhân đôi điểm, sai bị trừ điểm câu đó', re: '5 questions worth 10 / 20 / 30 points · ⭐ Star of Hope (once): correct = double points, wrong = minus that value' }
+};
+const rname = r => ROUNDS[r] ? L(ROUNDS[r].vi, ROUNDS[r].en) : '';
+const ERR = {
+  TIMEOUT: ['Hết giờ!', 'Time is up!'], LOCKED: ['Bạn đã chốt đáp án rồi', 'Answer already locked'], CLOSED: ['Câu hỏi đã đóng', 'Question closed'],
+  PAUSED: ['Đang tạm dừng', 'Paused'], EARLY: ['Chưa bắt đầu', 'Not started yet'], KW_DONE: ['Bạn đã chốt từ khóa – không trả lời hàng ngang nữa', 'You already guessed the keyword'],
+  EMPTY: ['Bạn chưa nhập đáp án', 'Please type an answer'], ROOM: ['Không tìm thấy phòng', 'Room not found'], NAME: ['Vui lòng nhập tên', 'Please enter your name'],
+  ENDED: ['Cuộc thi đã kết thúc', 'Competition has ended'], IN_USE: ['Bộ câu hỏi này đang được dùng trong một phòng đang chơi. Hãy bấm Final ở phòng đó rồi nhập lại.', 'This set is used by a room in progress. Finish that room first.'], EXISTS: ['Tên bộ đã tồn tại', 'Set name exists'], BAD_PASS: ['Sai mật khẩu', 'Wrong passcode'], FULL: ['Phòng đã đủ người', 'Room is full'], PLAYER: ['Bạn cần vào phòng lại', 'Please rejoin']
+};
+const errT = k => ERR[k] ? Lt(ERR[k][0], ERR[k][1]) : k;
+
+/* ===================== SOUND (tổng hợp, không dùng nhạc có bản quyền) ===================== */
+const SND = { on: false, ctx: null, master: null };
+function actx() {
+  if (!SND.ctx) { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); SND.master = SND.ctx.createGain(); SND.master.gain.value = .55; SND.master.connect(SND.ctx.destination) }
+  if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx;
+}
+function tone(f, t0, d, type = 'sine', g = .2, f2) {
+  const c = actx(), t = c.currentTime + t0, o = c.createOscillator(), v = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(v); v.connect(SND.master); o.start(t); o.stop(t + d + .05);
+}
+function noise(t0, d, g = .2, from = 400, to = 6000) {
+  const c = actx(), t = c.currentTime + t0, len = Math.floor(c.sampleRate * d), b = c.createBuffer(1, len, c.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < len; i++) a[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + d * .7); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(f); f.connect(v); v.connect(SND.master); s.start(t); s.stop(t + d);
+}
+const FX = {
+  intro() { noise(0, 1.1, .25, 200, 8000); [196, 294, 392, 587, 784].forEach((f, i) => tone(f, 1.0 + i * .02, 1.6, 'sawtooth', .07)); tone(98, 1.0, 1.8, 'triangle', .35); [784, 988, 1175].forEach((f, i) => tone(f, 1.3 + i * .12, .5, 'square', .05)) },
+  open() { noise(0, .45, .2, 500, 7000); tone(880, .4, .5, 'triangle', .22); tone(1320, .48, .6, 'sine', .14) },
+  tick() { tone(1250, 0, .05, 'square', .07) },
+  tickHi() { tone(1700, 0, .09, 'square', .12); tone(850, 0, .09, 'square', .06) },
+  heart() { tone(62, 0, .16, 'sine', .45, 45); tone(58, .2, .2, 'sine', .32, 42) },
+  lock() { tone(160, 0, .3, 'triangle', .35, 70); noise(0, .15, .1, 3000, 800) },
+  correct() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .08, .45, 'triangle', .17)) },
+  wrong() { tone(233, 0, .35, 'sawtooth', .1, 160); tone(220, .2, .5, 'sawtooth', .1, 110) },
+  reveal() { for (let i = 0; i < 9; i++) tone(1200 + Math.random() * 1800, i * .05, .4, 'sine', .06); tone(523, .1, .8, 'triangle', .12); tone(784, .1, .8, 'triangle', .1) },
+  kw() { tone(110, 0, 3, 'sine', .4); tone(220, 0, 2.6, 'sine', .18); tone(293, 0, 2.2, 'sine', .1); noise(0, 1.2, .12, 6000, 300); [523, 659, 784, 1047].forEach((f, i) => tone(f, .5 + i * .13, .9, 'triangle', .13)) },
+  join() { tone(988, 0, .12, 'sine', .14); tone(1480, .07, .15, 'sine', .1) },
+  board() { [392, 523, 659].forEach((f, i) => tone(f, i * .12, .35, 'square', .06)); tone(784, .4, .7, 'triangle', .15) },
+  win() { const n = [523, 523, 523, 659, 784, 659, 784, 1047]; const t = [0, .14, .28, .42, .7, .98, 1.12, 1.4]; n.forEach((f, i) => { tone(f, t[i], .4, 'square', .07); tone(f / 2, t[i], .4, 'triangle', .12) }); noise(1.4, 1.6, .18, 300, 9000) },
+  star() { [880, 1175, 1568, 2093].forEach((f, i) => tone(f, i * .06, .35, 'sine', .14)) }
+};
+function play(k) { if (!SND.on) return; try { FX[k] && FX[k]() } catch (e) { } }
+
+/* ===================== SHARED RENDER BITS ===================== */
+function ringHTML(id, sz = 110) {
+  return `<div class="ring" style="--sz:${sz}px" id="${id}"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num">--</div></div>`;
+}
+function timeLeft(s) {
+  if (!s || s.phase !== 'question') return null;
+  if (s.paused) return { ms: s.remain_ms, total: (s.q?.seconds || 15) * 1000, paused: true, pre: 0 };
+  const now = snow(), show = Date.parse(s.show_at), dl = Date.parse(s.deadline);
+  return { ms: Math.max(0, dl - Math.max(now, show)), total: (s.q?.seconds || 15) * 1000, pre: Math.max(0, show - now), paused: false };
+}
+function updRing(el, tl) {
+  if (!el || !tl) return;
+  const fg = el.querySelector('.fg'), num = el.querySelector('.num');
+  const frac = Math.max(0, Math.min(1, tl.ms / tl.total)); fg.setAttribute('stroke-dashoffset', (326.7 * (1 - frac)).toFixed(1));
+  const sec = Math.ceil(tl.ms / 1000); const warn = sec <= 5 && tl.ms > 0 && !tl.paused;
+  fg.classList.toggle('warn', warn); num.classList.toggle('warn', warn); num.textContent = tl.paused ? '❚❚' : sec;
+}
+function optHTML(q, i, cls = '', extra = '') {
+  const o = q.opts[i] || {}; const k = 'ABCD'[i];
+  return `<button class="opt ${cls}" data-k="${k}" ${extra}><span class="k"><span>${k}</span></span>${B(o.vi, o.en)}</button>`;
+}
+const hasOpts = q => !!(q && q.opts && q.opts.length);
+function optText(q, k) { const o = (q.opts || [])['ABCD'.indexOf(String(k || '').toUpperCase())]; return o ? (mode() === 'en' ? (o.en || o.vi) : (o.vi || o.en)) : '' }
+function qtextHTML(q) { return B(q.q_vi, q.q_en, 'qtext') }
+function imgHTML(src, cls = 'qimg') { return src ? `<img class="${cls}" src="${esc(imgUrl(src))}" onclick="zoom(this.src)" alt="">` : '' }
+function explainHTML(q) {
+  if (!q || (!q.explain_vi && !q.explain_en)) return '';
+  return `<div class="explain"><div class="tag lime" style="margin-bottom:6px">${L('Giải thích', 'Explanation')}</div>${B(q.explain_vi, q.explain_en)}</div>`;
+}
+function roundTag(s) { return s.round ? `<span class="tag">${L('Vòng', 'Round')} ${s.round} · ${rname(s.round)}</span>` : '' }
+function cwHTML(r2, curId, c = 34) {
+  if (!r2) return '';
+  return `<div class="cw" style="--c:${c}px">${r2.rows.map((r, i) => {
+    const letters = (r.answer || '').split('');
+    const cells = Array.from({ length: r.len }, (_, j) => `<span class="c ${r.kw_pos && r.kw_pos - 1 === j ? 'kw' : ''}">${r.revealed ? esc(letters[j] || '') : ''}</span>`).join('');
+    return `<div class="r ${r.revealed ? 'done' : ''} ${r.id === curId ? 'cur' : ''}"><span class="no">${i + 1}</span><div class="cells">${cells}</div></div>`;
+  }).join('')}</div>`;
+}
+function kwHTML(kw, c = 34) {
+  if (!kw) return '';
+  const a = kw.revealed && kw.answer ? kw.answer.toUpperCase() : null;
+  let html = '';
+  if (a) html = a.split('').map(ch => ch === ' ' ? '<span class="sp"></span>' : `<span>${esc(ch)}</span>`).join('');
+  else html = Array.from({ length: kw.len }, () => '<span>?</span>').join('');
+  return `<div class="kwbox ${a ? 'open' : ''}" style="--c:${c}px">${html}</div>`;
+}
+function picHTML(r2) {
+  if (!r2 || !r2.kw || !r2.kw.image) return '';
+  const tiles = r2.rows.slice(0, 4).map((r, i) => `<div class="tile t${i + 1} ${r.revealed ? 'gone' : ''}">${i + 1}</div>`).join('');
+  return `<div class="pic"><img src="${esc(imgUrl(r2.kw.revealed && r2.kw.image_after ? r2.kw.image_after : r2.kw.image))}" alt="">${tiles}<div class="tile t5 ${r2.kw.revealed ? 'gone' : ''}">?</div></div>`;
+}
+function lbHTML(board, meId, limit = 50) {
+  return `<div class="lb">${board.slice(0, limit).map(b => `<div class="it g${b.rk} ${b.id === meId ? 'me' : ''}">
+    <span class="rk"><span>${b.rk}</span></span><span class="nm">${esc(b.name)}</span>
+    <span class="rs">V1 ${b.r1} · V2 ${b.r2} · V3 ${b.r3} · V4 ${b.r4}</span><span class="sc">${b.total}</span></div>`).join('')}</div>`;
+}
+function podiumHTML(board) {
+  const t = [board[1], board[0], board[2]];
+  return `<div class="podium">${t.map((b, i) => b ? `<div class="p p${[2, 1, 3][i]}"><div class="nm">${esc(b.name)}</div><div class="sc">${b.total}</div><div class="blk">${b.rk}</div></div>` : '<div class="p"></div>').join('')}</div>`;
+}
+function introHTML(r, big) {
+  const R = ROUNDS[r]; if (!R) return '';
+  const m = mode();
+  return `<div class="rintro"><div class="dm"><span>${r}</span></div>
+    <div class="nm">${m === 'en' ? R.en : R.vi}</div>${m === 'bi' ? `<div class="en">${R.en}</div>` : ''}
+    <div class="rule panel">${B(R.rv, R.re)}</div></div>`;
+}
+let confettiOn = false;
+function confetti() {
+  if (confettiOn) return; confettiOn = true;
+  const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;z-index:20;pointer-events:none'; document.body.appendChild(c);
+  const x = c.getContext('2d'); let W, H; const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight }; rs(); addEventListener('resize', rs);
+  const cols = ['#ffffff', '#27d7ff', '#b9ff3a', '#e8202c', '#ffd23f', '#1e6bff'];
+  const P = Array.from({ length: 170 }, () => ({ x: Math.random() * W, y: -Math.random() * H, s: 6 + Math.random() * 8, v: 1.5 + Math.random() * 3, a: Math.random() * 6, w: .02 + Math.random() * .06, c: cols[Math.random() * cols.length | 0] }));
+  (function f() { x.clearRect(0, 0, W, H); P.forEach(p => { p.y += p.v; p.a += p.w; p.x += Math.sin(p.a) * 1.2; if (p.y > H) p.y = -20; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore() }); requestAnimationFrame(f) })();
+}
+function joinUrl(code) { const u = new URL(location.href); u.search = '?r=' + code; u.hash = ''; return u.toString() }
+function qrSVG(text) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }) } catch (e) { return '' }
+}
+
+/* ===================== PLAYER ===================== */
+const P = { code: null, token: null, name: null, key: '', local: {}, star: false, typed: '' };
+function playerInit() {
+  document.body.className = 'play';
+  onLang = () => { P.key = ''; renderPlayer(true) };
+  const code = (QS.get('r') || store.get('oly_last_code') || '').toUpperCase();
+  const tok = code && store.get('oly_tok_' + code);
+  if (code && tok) { P.code = code; P.token = tok; doJoin(code, store.get('oly_name_' + code) || '', tok, true); }
+  else joinForm(code);
+}
+function joinForm(code, err) {
+  $('#app').innerHTML = `${pbar()}<div class="pv">
+    <div class="brand" style="margin:18px 0 6px"><div class="t1">ĐƯỜNG LÊN ĐỈNH</div><div class="t2">OLYMPIA</div><div class="t3">MERIL SPECIAL EDITION</div></div>
+    <div class="panel card" style="display:flex;flex-direction:column;gap:12px">
+      <label class="muted">${L('Mã phòng', 'Room PIN')}</label>
+      <input id="jc" class="inp" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code || '')}" placeholder="ABCDEF" style="font-family:var(--num);letter-spacing:6px;text-transform:uppercase;text-align:center;font-size:26px">
+      <label class="muted">${L('Họ tên của bạn', 'Your name')}</label>
+      <input id="jn" class="inp" maxlength="30" autocomplete="name" value="${esc(store.get('oly_myname') || '')}" placeholder="${Lt('VD: Nguyễn Văn A', 'e.g. John Smith')}">
+      ${err ? `<div class="tag red" style="justify-content:center">${esc(err)}</div>` : ''}
+      <button class="btn lime" id="jb" style="padding:16px;font-size:18px">${L('VÀO PHÒNG THI', 'JOIN')} ▶</button>
+      <div class="muted" style="font-size:13px;text-align:center">${L('Mất mạng? Mở lại link và nhập đúng tên cũ để vào lại.', 'Disconnected? Reopen the link and use the same name to rejoin.')}</div>
+    </div></div>`;
+  $('#jb').onclick = () => {
+    const c = $('#jc').value.trim().toUpperCase(), n = $('#jn').value.trim();
+    if (c.length < 4) return toast(errT('ROOM'), 1); if (!n) return toast(errT('NAME'), 1);
+    store.set('oly_myname', n); doJoin(c, n, store.get('oly_tok_' + c) || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()));
+  };
+  $('#jn').onkeydown = e => { if (e.key === 'Enter') $('#jb').click() };
+}
+async function doJoin(code, name, token, silent) {
+  try {
+    const r = await rpc('oly_join', { p_code: code, p_name: name || '?', p_token: token });
+    if (r.error) { if (silent) { store.set('oly_tok_' + code, ''); return joinForm(code) } return joinForm(code, errT(r.error)) }
+    P.code = code; P.token = r.token; P.name = r.name;
+    store.set('oly_tok_' + code, r.token); store.set('oly_name_' + code, r.name); store.set('oly_last_code', code);
+    if (r.rejoin && !silent) toast(Lt('Đã vào lại phòng ✓', 'Rejoined ✓'));
+    history.replaceState(null, '', '?r=' + code);
+    pollPlayer();
+  } catch (e) { if (silent) { joinForm(code) } else toast(e.message, 1) }
+}
+function pbar() {
+  return `<div class="bar"><div class="logo">OLYMPIA<small>MERIL</small></div><div class="grow"></div>
+    ${P.code ? `<span class="tag" style="font-family:var(--num)">${P.code}</span>` : ''}${langSwitch()}<span class="net" id="net"></span></div>`;
+}
+let polling = false;
+async function pollPlayer() {
+  if (polling) return; polling = true;
+  for (; ;) {
+    try {
+      const s = await rpc('oly_state', { p_code: P.code, p_token: P.token });
+      if (s.error === 'ROOM') { polling = false; store.set('oly_tok_' + P.code, ''); return joinForm('', errT('ROOM')) }
+      if (s.kicked) { polling = false; store.set('oly_tok_' + P.code, ''); return joinForm(P.code, Lt('Bạn đã bị MC mời ra khỏi phòng – có thể vào lại với tên khác', 'You were removed by the host')) }
+      const prev = S; S = s; setNet(true); renderPlayer(false, prev);
+    } catch (e) { setNet(false) }
+    await sleep(S && S.phase === 'question' ? 700 : 1100);
+  }
+}
+function setNet(ok) { const n = $('#net'); if (n) n.classList.toggle('off', !ok) }
+function pKey(s) {
+  const me = s.me || {}; const a = me.ans;
+  return [mode(), s.phase, s.round, s.q?.id, s.paused, a ? a.answer + a.star + a.correct + a.points : P.local[s.q?.id] || '',
+    me.kw_done, me.star_used, s.r2 ? s.r2.rows.map(r => +r.opened + '' + +r.revealed).join('') + s.r2.kw?.revealed : '',
+    (s.phase === 'board' || s.phase === 'final' || s.phase === 'reveal') ? s.ver : '', s.phase === 'lobby' ? s.stats.players : ''].join('|');
+}
+function renderPlayer(force, prev) {
+  if (!S) return;
+  const k = pKey(S);
+  if (!force && k === P.key) return;
+  // giữ chữ đang gõ
+  const ti = $('#ta'), kwi = $('#kwi'); if (ti) P.typed = ti.value; const kwTyped = kwi ? kwi.value : '';
+  P.key = k;
+  const s = S, me = s.me || {}, q = s.q;
+  let h = pbar() + '<div class="pv">';
+  h += `<div class="row"><span class="tag lime">👤 ${esc(me.name || P.name || '')}</span><div class="grow"></div>${myScore()}</div>`;
+  if (s.phase === 'lobby') {
+    h += `<div class="brand" style="margin:30px 0 10px"><div class="t1">ĐƯỜNG LÊN ĐỈNH</div><div class="t2">OLYMPIA</div><div class="t3">MERIL SPECIAL EDITION</div></div>
+      <div class="panel card center"><div style="font-size:20px;font-weight:800">${L('Bạn đã vào phòng! Chờ MC bắt đầu…', 'You are in! Waiting for the host…')}</div>
+      <div class="muted" style="margin-top:8px">${s.stats.players} ${L('thí sinh', 'players')}</div></div>`;
+  } else if (s.phase === 'round_intro') {
+    h += `<div style="margin-top:20px">${introHTML(s.round)}</div>`;
+  } else if (s.phase === 'question' && q) {
+    h += playerQuestion(s, q, me);
+  } else if (s.phase === 'reveal' && q) {
+    h += playerReveal(s, q, me);
+  } else if (s.phase === 'r2_board') {
+    h += `<div class="row">${roundTag(s)}</div>` + playerR2Panel(s, me, null);
+  } else if (s.phase === 'board') {
+    h += `<div class="panel card"><h3 style="margin-bottom:10px">${L('Bảng xếp hạng', 'Leaderboard')}</h3>${lbHTML(s.board, me.id)}</div>`;
+  } else if (s.phase === 'final') {
+    const mine = s.board.find(b => b.id === me.id);
+    h += `<div class="brand" style="margin-top:10px"><div class="t1">${L('KẾT QUẢ CHUNG CUỘC', 'FINAL RESULTS')}</div></div>
+      ${mine ? `<div class="panel card center"><div class="muted">${L('Hạng của bạn', 'Your rank')}</div><div class="locked"><div class="big">#${mine.rk}</div><div style="font-size:22px;font-weight:900">${mine.total} ${L('điểm', 'pts')}</div></div></div>` : ''}
+      <div style="margin-top:8px">${podiumHTML(s.board)}</div><div class="panel card">${lbHTML(s.board, me.id)}</div>`;
+    if (mine && mine.rk <= 3) confetti();
+  } else {
+    h += `<div class="panel card center">${L('Đang chờ…', 'Waiting…')}</div>`;
+  }
+  h += '</div>';
+  $('#app').innerHTML = h;
+  const nt = $('#ta'); if (nt && P.typed && !(me.ans)) nt.value = P.typed;
+  const nk = $('#kwi'); if (nk && kwTyped) nk.value = kwTyped;
+  bindPlayer();
+  tick();
+}
+function myScore() { if (!S || !S.me) return ''; const b = S.board.find(x => x.id === S.me.id); return b ? `<span class="tag gold">★ <span class="pts">${b.total}</span> · #${b.rk}</span>` : '' }
+function playerQuestion(s, q, me) {
+  let h = `<div class="row wrap">${roundTag(s)}${q.round === 4 ? `<span class="tag gold">${q.points} ${L('điểm', 'pts')}</span>` : ''}${q.qtype === 'ROW' ? `<span class="tag">${L('Hàng ngang', 'Clue')} ${q.q_no}</span>` : ''}</div>`;
+  h += `<div class="timebar"><i id="tb"></i></div><div id="pre" class="pre hide"><div class="muted" style="font-size:20px;font-weight:800">${L('Chuẩn bị', 'Get ready')}</div><div class="n" id="pren">3</div></div>`;
+  const mine = me.ans ? me.ans.answer : P.local[q.id];
+  if (q.qtype === 'ROW') {
+    h += `<div class="panel card">${cwHTML(s.r2, q.id, 26)}</div>`;
+    h += `<div class="panel card">${qtextHTML(q)}${q.image ? '<div style="margin-top:10px">' + imgHTML(q.image) + '</div>' : ''}<div class="muted" style="margin-top:8px">${q.len} ${L('chữ cái', 'letters')}</div></div>`;
+    if (me.kw_done) h += `<div class="panel card center">${L('Bạn đã chốt từ khóa nên không trả lời hàng ngang.', 'You guessed the keyword, so you cannot answer clues.')}</div>`;
+    else if (mine) h += lockedHTML(mine);
+    else h += hasOpts(q) ? `<div class="opts">${q.opts.map((_, i) => optHTML(q, i, '', '')).join('')}</div>` : textAnswerHTML();
+    h += playerKwBox(s, me);
+    return h;
+  }
+  h += `<div class="panel card">${qtextHTML(q)}${q.image ? '<div style="margin-top:12px">' + imgHTML(q.image) + '</div>' : ''}</div>`;
+  if (mine) return h + lockedHTML(mine, me.ans ? me.ans.star : P.star);
+  if (q.round === 4 && !me.star_used) {
+    h += `<button class="star ${P.star ? 'on' : ''}" id="starb"><span class="s">⭐</span><span>${B(P.star ? 'ĐÃ CHỌN Ngôi sao hy vọng' : 'Chọn Ngôi sao hy vọng (1 lần)', P.star ? 'Star of Hope ON' : 'Use Star of Hope (once)')}<span class="muted" style="font-size:13px">${Lt('Đúng: x2 điểm · Sai: trừ ' + q.points + ' điểm', 'Correct: x2 · Wrong: minus ' + q.points)}</span></span></button>`;
+  }
+  if (hasOpts(q)) h += `<div class="opts">${q.opts.map((_, i) => optHTML(q, i, '', '')).join('')}</div>`;
+  else h += textAnswerHTML();
+  return h;
+}
+function textAnswerHTML() {
+  return `<div class="panel card" style="display:flex;flex-direction:column;gap:10px"><input id="ta" class="inp" autocomplete="off" autocapitalize="characters" placeholder="${Lt('Nhập đáp án…', 'Type your answer…')}" style="text-transform:uppercase;font-size:22px">
+    <button class="btn lime" id="tab">${L('CHỐT ĐÁP ÁN', 'SUBMIT')} ✔</button></div>`;
+}
+function lockedHTML(ans, star) {
+  return `<div class="panel locked"><div class="muted">${L('Đã chốt đáp án', 'Answer locked')} 🔒</div><div class="big">${esc(String(ans).toUpperCase())}</div>${star ? `<div class="tag gold">⭐ ${L('Ngôi sao hy vọng', 'Star of Hope')}</div>` : ''}<div class="muted">${L('Chờ công bố kết quả…', 'Waiting for the result…')}</div></div>`;
+}
+function playerKwBox(s, me) {
+  const kw = s.r2 && s.r2.kw; if (!kw) return '';
+  if (kw.revealed) return '';
+  if (me.kw_done) return `<div class="panel card center"><div class="muted">${L('Từ khóa bạn đã chốt', 'Your keyword guess')}</div><div class="locked"><div class="big" style="font-size:28px">${esc((me.kw_answer || '').toUpperCase())}</div>${hasOpts(kw) ? `<div style="font-weight:800">${esc(optText(kw, me.kw_answer))}</div>` : ''}</div></div>`;
+  if (hasOpts(kw)) return `<div class="panel card" style="border-color:#ff9aa0;display:flex;flex-direction:column;gap:10px">
+    <div class="row"><span class="tag red">🔑 ${L('TỪ KHÓA', 'KEYWORD')}</span><span class="muted">${kw.len} ${L('chữ cái', 'letters')}</span></div>${kwHTML(kw, 24)}
+    <div class="muted" style="font-size:13px">${L('Bấm chọn từ khóa (chỉ 1 lần)', 'Tap to lock your keyword (once)')}</div>
+    <div class="opts">${kw.opts.map((_, i) => optHTML(kw, i, 'kwo', '')).join('')}</div></div>`;
+  return `<div class="panel card" style="border-color:#ff9aa0;display:flex;flex-direction:column;gap:10px">
+    <div class="row"><span class="tag red">🔑 ${L('TỪ KHÓA', 'KEYWORD')}</span><span class="muted">${kw.len} ${L('chữ cái', 'letters')}</span></div>
+    ${kwHTML(kw, 24)}
+    <input id="kwi" class="inp" autocomplete="off" placeholder="${Lt('Từ khóa…', 'Keyword…')}" style="text-transform:uppercase">
+    <button class="btn red" id="kwb">${L('CHỐT TỪ KHÓA', 'LOCK KEYWORD')} 🔑</button></div>`;
+}
+function playerR2Panel(s, me) {
+  let h = `<div class="panel card">${picHTML(s.r2)}</div><div class="panel card">${cwHTML(s.r2, null, 26)}</div>`;
+  const kw = s.r2 && s.r2.kw;
+  if (kw && kw.revealed) {
+    const mine = (kw.winners || []).find(w => w.name === me.name);
+    h += `<div class="panel card center"><div class="muted">${L('Từ khóa', 'Keyword')}</div>${kwHTML(kw, 26)}
+      <div class="result ${mine ? 'ok' : 'bad'}" style="margin-top:10px">${mine ? L('Bạn đoán đúng!', 'Correct!') + ` +${mine.points}` : me.kw_done ? L('Chưa chính xác', 'Not correct') : L('Bạn chưa đoán từ khóa', 'No guess')}</div>
+      ${explainHTML(kw) ? '<div style="margin-top:10px;text-align:left">' + explainHTML(kw) + '</div>' : ''}</div>`;
+  } else h += playerKwBox(s, me);
+  return h;
+}
+function playerReveal(s, q, me) {
+  const a = me.ans;
+  let h = `<div class="row wrap">${roundTag(s)}${q.round === 4 ? `<span class="tag gold">${q.points} ${L('điểm', 'pts')}</span>` : ''}</div>`;
+  const res = a ? (a.correct ? `<div class="result ok">✔ ${L('CHÍNH XÁC', 'CORRECT')} ${a.points ? '+' + a.points : ''}</div>` : `<div class="result bad">✘ ${L('CHƯA ĐÚNG', 'WRONG')} ${a.points < 0 ? a.points : ''}</div>`)
+    : (q.qtype === 'ROW' && me.kw_done ? '' : `<div class="result bad">${L('Bạn chưa trả lời', 'No answer')}</div>`);
+  h += `<div class="panel card">${res}</div>`;
+  if (q.qtype === 'ROW') { h += `<div class="panel card">${cwHTML(s.r2, q.id, 26)}</div>`; }
+  h += `<div class="panel card">${qtextHTML(q)}</div>`;
+  if (hasOpts(q)) {
+    if (q.word) h += `<div class="panel card center"><div class="muted">${L('Đáp án', 'Answer')}</div><div class="key" style="font-size:30px">${esc(q.word)}</div></div>`;
+    h += `<div class="opts">${q.opts.map((_, i) => { const k = 'ABCD'[i]; const c = k === q.answer ? 'ok' : (a && a.answer === k ? 'bad' : 'dim'); return optHTML(q, i, c, 'disabled') }).join('')}</div>`;
+  } else {
+    h += `<div class="panel card center"><div class="muted">${L('Đáp án đúng', 'Correct answer')}</div><div class="key" style="font-size:30px">${esc(q.answer)}</div>${a ? `<div class="muted" style="margin-top:6px">${L('Bạn trả lời', 'Your answer')}: ${esc(a.answer)}</div>` : ''}</div>`;
+  }
+  if (q.image_after) h += `<div class="panel card">${imgHTML(q.image_after)}</div>`;
+  h += explainHTML(q);
+  if (q.qtype === 'ROW') h += playerKwBox(s, me);
+  return h;
+}
+function bindPlayer() {
+  $$('.opt:not([disabled]):not(.kwo)').forEach(b => b.onclick = () => submitAnswer(b.dataset.k));
+  $$('.opt.kwo').forEach(b => b.onclick = () => submitKeyword(b.dataset.k));
+  const tb = $('#tab'); if (tb) tb.onclick = () => submitAnswer($('#ta').value);
+  const ta = $('#ta'); if (ta) ta.onkeydown = e => { if (e.key === 'Enter') submitAnswer(ta.value) };
+  const st = $('#starb'); if (st) st.onclick = () => { P.star = !P.star; if (P.star) play('star'); P.key = ''; renderPlayer(true) };
+  const kb = $('#kwb'); if (kb) kb.onclick = submitKeyword;
+}
+async function submitAnswer(ans) {
+  ans = String(ans || '').trim(); if (!ans) return toast(errT('EMPTY'), 1);
+  const q = S.q; if (!q) return;
+  $$('.opt').forEach(b => { b.disabled = true; if (b.dataset.k === ans) b.classList.add('sel') });
+  try {
+    const r = await rpc('oly_answer', { p_code: P.code, p_token: P.token, p_answer: ans, p_star: !!P.star });
+    if (r.ok) { P.local[q.id] = ans; P.typed = ''; if (r.star) P.star = false; if (navigator.vibrate) navigator.vibrate(40); }
+    else { toast(errT(r.err), 1); if (r.err === 'LOCKED') P.local[q.id] = ans }
+  } catch (e) { toast(e.message, 1) }
+  P.key = ''; renderPlayer(true);
+}
+async function submitKeyword(letter) {
+  const g = typeof letter === 'string' ? letter : ($('#kwi').value || '').trim(); if (!g) return toast(errT('EMPTY'), 1);
+  const shown = typeof letter === 'string' ? g + '. ' + optText(S.r2.kw, g) : g.toUpperCase();
+  const ok = await confirmBox(`<div style="font-size:20px;font-weight:900;margin-bottom:8px">🔑 ${esc(shown)}</div>${B('Bạn chỉ được chốt từ khóa 1 lần. Sau khi chốt, bạn không trả lời hàng ngang nữa. Chắc chắn?', 'Only one keyword guess. After this you cannot answer clues. Are you sure?')}`, Lt('CHỐT', 'LOCK'));
+  if (!ok) return;
+  try { const r = await rpc('oly_keyword', { p_code: P.code, p_token: P.token, p_guess: g }); if (r.ok) toast(Lt('Đã chốt từ khóa 🔑', 'Keyword locked 🔑')); else toast(errT(r.err), 1) } catch (e) { toast(e.message, 1) }
+  P.key = ''; const s = await rpc('oly_state', { p_code: P.code, p_token: P.token }).catch(() => null); if (s) S = s; renderPlayer(true);
+}
+
+/* ===================== TICK (timers) ===================== */
+let lastSec = null;
+function tick() {
+  if (!S) return;
+  const tl = timeLeft(S);
+  const tb = $('#tb'); if (tb && tl) { tb.style.width = (100 * tl.ms / tl.total) + '%'; tb.classList.toggle('warn', tl.ms < 5000) }
+  $$('.ring').forEach(r => updRing(r, tl));
+  const pre = $('#pre');
+  if (pre) { const show = tl && tl.pre > 0 && !tl.paused; pre.classList.toggle('hide', !show); if (show) $('#pren').textContent = Math.ceil(tl.pre / 1000) }
+  const cnt = $('#cnt'); if (cnt) cnt.textContent = `${S.stats.answered}/${S.stats.players}`;
+  if (PAGE === 'screen' && tl && !tl.paused && tl.pre <= 0) {
+    const sec = Math.ceil(tl.ms / 1000);
+    if (sec !== lastSec) { lastSec = sec; if (sec > 0 && sec <= 5) play('tickHi'); else if (sec > 5 && sec % 2 === 0) play('heart') }
+  }
+}
+setInterval(tick, 100);
+
+/* ===================== SCREEN (máy chiếu) ===================== */
+const SC = { code: null, key: '', prev: null, players: 0 };
+function screenInit() {
+  document.body.className = 'screen';
+  SC.code = (QS.get('r') || '').toUpperCase();
+  onLang = () => { SC.key = ''; renderScreen(true) };
+  if (!SC.code) { $('#app').innerHTML = `<div class="pv"><div class="panel card">${L('Thiếu mã phòng', 'Missing room code')}</div></div>`; return }
+  const g = document.createElement('div'); g.className = 'sound-gate';
+  g.innerHTML = `<button class="btn lime" id="sg">🔊 ${L('Bật âm thanh', 'Enable sound')}</button>`; document.body.appendChild(g);
+  $('#sg').onclick = () => { SND.on = !SND.on; actx(); if (SND.on) play('join'); $('#sg').innerHTML = SND.on ? '🔊 ON' : '🔇 OFF'; $('#sg').className = SND.on ? 'btn ghost sm' : 'btn lime' };
+  pollScreen();
+}
+async function pollScreen() {
+  for (; ;) {
+    try { const s = await rpc('oly_state', { p_code: SC.code }); if (!s.error) { const prev = S; S = s; screenSounds(prev, s); renderScreen(false) } } catch (e) { }
+    await sleep(S && S.phase === 'question' ? 500 : 800);
+  }
+}
+function screenSounds(a, b) {
+  if (!a) return;
+  if (b.stats.players > a.stats.players && b.phase === 'lobby') play('join');
+  if (a.phase !== b.phase || a.q?.id !== b.q?.id) {
+    if (b.phase === 'round_intro') play('intro');
+    else if (b.phase === 'question') play('open');
+    else if (b.phase === 'reveal') { play('reveal'); setTimeout(() => play('correct'), 450) }
+    else if (b.phase === 'board') play('board');
+    else if (b.phase === 'final') { play('win'); }
+  }
+  if (b.r2 && b.r2.kw && b.r2.kw.revealed && !(a.r2 && a.r2.kw && a.r2.kw.revealed)) play('kw');
+  if (a.phase === 'question' && b.phase === 'question' && b.stats.answered > a.stats.answered) play('tick');
+  if (a.phase === 'question' && b.phase === 'question' && b.paused && !a.paused) play('lock');
+}
+function sKey(s) {
+  return [mode(), s.phase, s.round, s.q?.id, s.paused, s.phase === 'lobby' ? s.stats.players + s.board.map(b => b.name).join() : '',
+    s.r2 ? s.r2.rows.map(r => +r.opened + '' + +r.revealed).join('') + s.r2.kw?.revealed + s.r2.kw?.guesses : '',
+    ['board', 'final', 'reveal'].includes(s.phase) ? s.ver : ''].join('|');
+}
+function sTop(s, right = '') {
+  return `<div class="top"><div class="ttl">ĐƯỜNG LÊN ĐỈNH OLYMPIA<small>MERIL SPECIAL EDITION</small></div>${roundTag(s)}<div class="grow"></div>${right}
+    <span class="tag" style="font-family:var(--num);font-size:16px">PIN ${s.code}</span>${langSwitch()}</div>`;
+}
+function renderScreen(force) {
+  const s = S; if (!s) return; const k = sKey(s); if (!force && k === SC.key) return; SC.key = k;
+  let h = '<div class="sv">';
+  const q = s.q;
+  if (s.phase === 'lobby') {
+    h += sTop(s) + `<div class="lobby-s"><div class="qr">${qrSVG(joinUrl(s.code))}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
+        <div class="brand"><div class="t1">ĐƯỜNG LÊN ĐỈNH</div><div class="t2">OLYMPIA</div><div class="t3">MERIL SPECIAL EDITION</div></div>
+        <div class="muted" style="font-size:clamp(14px,1.4vw,22px)">${L('Quét mã QR hoặc vào', 'Scan the QR or open')} <b>${esc(joinUrl('').replace(/\?r=$/, ''))}</b></div>
+        <div class="code">${s.code}</div>
+        <div class="tag lime" style="font-size:18px">👥 ${s.stats.players} ${L('thí sinh', 'players')}</div></div></div>
+      <div class="chips" style="margin:0 auto">${s.board.map(b => `<span class="chip">${esc(b.name)}</span>`).join('')}</div>`;
+  } else if (s.phase === 'round_intro') {
+    h += sTop(s) + `<div style="flex:1;display:flex;align-items:center;justify-content:center">${introHTML(s.round, true)}</div>`;
+  } else if ((s.phase === 'question' || s.phase === 'reveal') && q) {
+    const rev = s.phase === 'reveal';
+    const right = `${q.round === 4 ? `<span class="tag gold" style="font-size:18px">${q.points} ${L('ĐIỂM', 'PTS')}</span>` : ''}`;
+    h += sTop(s, right);
+    if (q.qtype === 'ROW') {
+      h += `<div class="main"><div class="qbox"><div class="panel" style="padding:2.2vh 2vw">${cwHTML(s.r2, q.id, Math.min(44, Math.floor(innerWidth / 40)))}</div>
+        <div class="panel" style="padding:2vh 2vw"><div class="row" style="margin-bottom:8px"><span class="tag lime">${L('HÀNG NGANG', 'CLUE')} ${q.q_no}</span><span class="tag">${q.len} ${L('chữ cái', 'letters')}</span></div>${qtextHTML(q)}
+        ${rev && !hasOpts(q) ? `<div class="key" style="font-size:clamp(28px,3vw,56px);margin-top:10px">${esc(q.word || q.answer)}</div>` : ''}</div>
+        ${hasOpts(q) ? `<div class="opts long">${q.opts.map((_, i) => { const kk = 'ABCD'[i]; const n = rev && s.dist ? (s.dist[kk] || 0) : null; return optHTML(q, i, rev ? (kk === q.answer ? 'ok' : 'dim') : '', 'disabled').replace('</button>', n !== null ? `<span class="cnt">${n}</span></button>` : '</button>') }).join('')}</div>` : ''}</div>
+        <div class="side">${rev ? '' : `<div class="row" style="justify-content:center;gap:2vw">${ringHTML('rg', Math.min(220, innerHeight * .24))}<div class="center"><div class="cnt-big" id="cnt">${s.stats.answered}/${s.stats.players}</div><div class="muted">${L('đã trả lời', 'answered')}</div></div></div>`}
+        ${picHTML(s.r2)}<div class="center"><span class="tag red" style="font-size:16px">🔑 ${L('Từ khóa', 'Keyword')}: ${s.r2.kw ? s.r2.kw.len : '?'} ${L('chữ cái', 'letters')} · ${s.r2.kw ? s.r2.kw.guesses : 0} ${L('người đã chốt', 'guesses')}</span></div>
+        ${rev ? fastHTML(s, q) : ''}</div></div>`;
+    } else {
+      const hasImg = !!(rev && q.image_after) || !!q.image;
+      const img = rev && q.image_after ? q.image_after : q.image;
+      h += `<div class="main"><div class="qbox"><div class="panel" style="padding:2.4vh 2vw">${qtextHTML(q)}</div>`;
+      if (hasOpts(q)) {
+        h += `<div class="opts ${q.opts.some(o => ((o.vi || '') + (o.en || '')).length > 70) ? 'long' : ''}">${q.opts.map((_, i) => { const kk = 'ABCD'[i]; const n = rev && s.dist ? (s.dist[kk] || 0) : null; return optHTML(q, i, rev ? (kk === q.answer ? 'ok' : 'dim') : '', 'disabled').replace('</button>', n !== null ? `<span class="cnt">${n}</span></button>` : '</button>') }).join('')}</div>`;
+      } else if (rev) {
+        h += `<div class="panel center" style="padding:2vh"><div class="muted">${L('Đáp án', 'Answer')}</div><div class="key" style="font-size:clamp(30px,4vw,70px)">${esc(q.answer)}</div></div>`;
+      } else {
+        h += `<div class="panel center" style="padding:2vh;font-size:clamp(16px,1.6vw,26px)">⌨️ ${L('Thí sinh nhập đáp án trên điện thoại', 'Players type the answer on their phones')}</div>`;
+      }
+      h += `</div><div class="side">`;
+      if (!rev) h += `<div class="row" style="justify-content:center;gap:2vw">${ringHTML('rg', Math.min(220, innerHeight * (hasImg ? .22 : .32)))}<div class="center"><div class="cnt-big" id="cnt">${s.stats.answered}/${s.stats.players}</div><div class="muted">${L('đã trả lời', 'answered')}</div>${s.paused ? `<div class="tag red" style="margin-top:8px">${L('TẠM DỪNG', 'PAUSED')}</div>` : ''}</div></div>`;
+      if (img) h += imgHTML(img);
+      if (rev) h += explainHTML(q) + fastHTML(s, q);
+      h += `</div></div>`;
+    }
+    if (s.phase === 'question') h += `<div id="pre" class="pre hide"><div class="n" id="pren">3</div></div>`;
+  } else if (s.phase === 'r2_board') {
+    const kw = s.r2 && s.r2.kw;
+    h += sTop(s) + `<div class="main"><div class="qbox" style="justify-content:center"><div class="panel" style="padding:3vh 2vw">${cwHTML(s.r2, null, Math.min(60, Math.floor(innerWidth / 28)))}</div>
+      <div class="panel center" style="padding:2vh 2vw"><div class="tag red" style="font-size:16px;margin-bottom:10px">🔑 ${L('TỪ KHÓA', 'KEYWORD')}</div>${kwHTML(kw, Math.min(56, Math.floor(innerWidth / 30)))}
+      ${kw && kw.revealed ? `<div style="margin-top:14px">${(kw.winners || []).length ? `<div class="tag lime" style="font-size:16px">🏆 ${kw.winners.map(w => esc(w.name) + ' +' + w.points).join(' · ')}</div>` : `<div class="muted">${L('Không ai đoán đúng từ khóa', 'Nobody guessed the keyword')}</div>`}</div>` : `<div class="muted" style="margin-top:10px">${kw ? kw.guesses : 0} ${L('thí sinh đã chốt từ khóa', 'players locked a keyword')}</div>`}</div>
+      ${kw && hasOpts(kw) ? `<div class="opts" style="grid-template-columns:1fr 1fr">${kw.opts.map((_, i) => optHTML(kw, i, kw.revealed ? ('ABCD'[i] === kw.key ? 'ok' : 'dim') : '', 'disabled')).join('')}</div>` : ''}
+      ${kw && kw.revealed ? explainHTML(kw) : ''}</div><div class="side">${picHTML(s.r2)}</div></div>`;
+  } else if (s.phase === 'board') {
+    h += sTop(s) + `<div class="main"><div class="qbox"><div class="brand" style="align-items:flex-start"><div class="t1">${L('BẢNG XẾP HẠNG', 'LEADERBOARD')}</div></div>
+      <div class="panel" style="padding:2vh 1.5vw;overflow:auto">${lbHTML(s.board, null, 20)}</div></div></div>`;
+  } else if (s.phase === 'final') {
+    const champ = s.board.filter(b => b.rk === 1).map(b => esc(b.name)).join(' & ');
+    h += sTop(s) + `<div class="brand"><div class="t1" style="font-size:clamp(18px,2.4vw,40px)">🏆 ${L('NHÀ VÔ ĐỊCH', 'CHAMPION')}</div>${champ ? `<div class="champ" style="margin-top:1vh">${champ}</div>` : ''}<div class="t3">ĐƯỜNG LÊN ĐỈNH OLYMPIA · MERIL</div></div>
+      <div style="flex:1;display:flex;gap:3vw;min-height:0;align-items:flex-end"><div style="flex:1.2;display:flex;align-items:flex-end;justify-content:center">${podiumHTML(s.board)}</div>
+      <div class="panel" style="flex:1;padding:2vh 1.4vw;overflow:auto;max-height:100%">${lbHTML(s.board, null, 20)}</div></div>`;
+    confetti();
+  }
+  h += '</div>';
+  $('#app').innerHTML = h; tick();
+}
+function fastHTML(s, q) {
+  if (!s.fast || !s.fast.length) return `<div class="panel center" style="padding:1.5vh">${L('Chưa có ai trả lời đúng', 'No correct answers')}</div>`;
+  const title = q.round === 3 ? L('Nhanh nhất', 'Fastest') : L('Trả lời đúng', 'Correct');
+  return `<div class="panel" style="padding:1.6vh 1.4vw;overflow:auto;max-height:40vh"><h3 style="margin-bottom:8px;color:var(--lime)">${title} (${s.fast.length})</h3>
+    <div class="lb">${s.fast.slice(0, 8).map((f, i) => `<div class="it ${i < 3 && q.round === 3 ? 'g' + (i + 1) : ''}"><span class="rk"><span>${i + 1}</span></span><span class="nm">${esc(f.name)}${f.star ? ' ⭐' : ''}</span><span class="rs">${(f.ms / 1000).toFixed(2)}s</span><span class="sc">+${f.points}</span></div>`).join('')}</div></div>`;
+}
+
+/* ===================== HOST (MC) ===================== */
+const H = { pass: null, code: null, h: null, qkey: '', mkey: '', auto: false, busy: false };
+function hostInit() {
+  document.body.className = 'host';
+  onLang = () => { H.qkey = H.mkey = ''; renderHost() };
+  H.pass = store.get('oly_pass'); H.code = QS.get('r') || store.get('oly_host_code');
+  if (!H.pass) return hostLogin();
+  rpc('oly_admin_check', { p_pass: H.pass }).then(() => H.code ? hostOpen(H.code) : hostMenu()).catch(() => hostLogin(Lt('Sai mật khẩu', 'Wrong passcode')));
+}
+function hostLogin(err) {
+  $('#app').innerHTML = `<div class="pv" style="max-width:460px;margin-top:6vh"><div class="brand"><div class="t1">MC · HOST</div><div class="t2" style="font-size:64px">OLYMPIA</div><div class="t3">MERIL SPECIAL EDITION</div></div>
+    <div class="panel card" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><label>${L('Mật khẩu MC / Admin', 'Host / admin passcode')}</label>
+    <input id="hp" type="password" class="inp" autocomplete="current-password">${err ? `<div class="tag red">${esc(err)}</div>` : ''}<button class="btn lime" id="hb">${L('ĐĂNG NHẬP', 'LOG IN')}</button></div></div>`;
+  $('#hb').onclick = async () => { const p = $('#hp').value; try { await rpc('oly_admin_check', { p_pass: p }); H.pass = p; store.set('oly_pass', p); hostMenu() } catch (e) { hostLogin(Lt('Sai mật khẩu', 'Wrong passcode')) } };
+  $('#hp').onkeydown = e => { if (e.key === 'Enter') $('#hb').click() };
+}
+async function hostMenu() {
+  history.replaceState(null, '', '?p=host');
+  const [sets, rooms] = await Promise.all([rpc('oly_admin_sets', { p_pass: H.pass }), rpc('oly_admin_rooms', { p_pass: H.pass })]);
+  $('#app').innerHTML = `<div class="bar"><div class="logo">OLYMPIA<small>MC · HOST</small></div><div class="grow"></div>
+     <a class="btn ghost sm" href="?p=admin">⚙ ${L('Quản lý câu hỏi', 'Question admin')}</a>${langSwitch()}<button class="btn ghost sm" onclick="store.set('oly_pass','');location.reload()">⎋</button></div>
+    <div class="av"><div class="panel"><h3>${L('Tạo phòng thi mới', 'Create a new room')}</h3>
+      ${sets.length ? `<div class="row wrap" style="gap:12px"><select id="hs" class="inp" style="max-width:520px">${sets.map(s => `<option value="${s.id}">${esc(s.name)} — V1:${s.r1} V2:${s.r2}+${s.kw}🔑 V3:${s.r3} V4:${s.r4}</option>`).join('')}</select>
+        <select id="hl" class="inp" style="max-width:200px"><option value="bi">VI + EN</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+        <button class="btn lime" id="hc">＋ ${L('TẠO PHÒNG', 'CREATE ROOM')}</button></div>` : `<div class="muted">${L('Chưa có bộ câu hỏi – vào Quản lý câu hỏi để nhập Excel.', 'No question set yet – import one in Question admin.')}</div>`}
+    </div><div class="panel"><h3>${L('Phòng gần đây', 'Recent rooms')}</h3><table class="t"><tr><th>PIN</th><th>${L('Bộ câu hỏi', 'Set')}</th><th>${L('Trạng thái', 'Status')}</th><th>${L('Thí sinh', 'Players')}</th><th></th></tr>
+      ${rooms.map(r => `<tr><td class="key" style="font-size:16px">${r.code}</td><td>${esc(r.set_name)}</td><td>${r.phase}</td><td>${r.players}</td><td><button class="btn sm" onclick="hostOpen('${r.code}')">${L('Điều khiển', 'Control')} ▶</button></td></tr>`).join('')}</table></div></div>`;
+  const hc = $('#hc'); if (hc) hc.onclick = async () => { try { const r = await rpc('oly_create_room', { p_pass: H.pass, p_set: $('#hs').value, p_lang: $('#hl').value }); hostOpen(r.code) } catch (e) { toast(e.message, 1) } };
+}
+async function hostOpen(code) {
+  H.code = code.toUpperCase(); store.set('oly_host_code', H.code); history.replaceState(null, '', '?p=host&r=' + H.code);
+  H.qkey = H.mkey = '';
+  $('#app').innerHTML = `<div class="bar"><div class="logo">OLYMPIA<small>MC · HOST</small></div>
+    <span class="tag" style="font-family:var(--num);font-size:15px">PIN ${H.code}</span><span class="muted" id="hset"></span><div class="grow"></div>
+    <select id="hlang" class="inp" style="width:auto;padding:7px 10px;font-size:13px"><option value="bi">${'Màn hình: VI + EN'}</option><option value="vi">Màn hình: Tiếng Việt</option><option value="en">Screen: English</option></select>
+    <a class="btn lime sm" target="_blank" href="?p=screen&r=${H.code}">📺 ${L('Màn hình chiếu', 'Projector')} ↗</a>
+    <button class="btn ghost sm" id="hx">⬇ Excel</button><button class="btn ghost sm" onclick="H.code=null;store.set('oly_host_code','');hostMenu()">☰</button><span class="net" id="net"></span></div>
+    <div class="hv"><div class="col"><div class="panel"><h3>${L('Câu hỏi', 'Questions')}</h3><div class="ql" id="hq"></div></div></div>
+    <div class="col" id="hm"></div>
+    <div class="col"><div class="panel"><div class="row"><h3 style="margin:0">${L('Thí sinh', 'Players')}</h3><div class="grow"></div><span class="tag" id="hpc"></span></div>
+      <div style="margin:10px 0" id="hqr"></div><div class="pl" id="hp"></div></div></div></div>`;
+  $('#hlang').onchange = e => act('lang', { lang: e.target.value });
+  $('#hx').onclick = exportExcel;
+  $('#hqr').innerHTML = `<div class="row" style="gap:10px"><div style="background:#fff;padding:6px;border-radius:8px;width:84px">${qrSVG(joinUrl(H.code))}</div><div style="font-size:12px;word-break:break-all" class="muted">${esc(joinUrl(H.code))}</div></div>`;
+  if (!H.loop) { H.loop = true; pollHost() }
+}
+async function pollHost() {
+  for (; ;) {
+    if (H.code) {
+      try { const h = await rpc('oly_host_state', { p_pass: H.pass, p_code: H.code }); if (h.error) { toast(errT(h.error), 1); H.code = null; store.set('oly_host_code', ''); hostMenu() } else { H.h = h; S = h; setNet(true); renderHost(); autoReveal() } }
+      catch (e) { setNet(false) }
+    }
+    await sleep(900);
+  }
+}
+async function act(a, arg = {}) {
+  if (H.busy) return; H.busy = true;
+  try { const h = await rpc('oly_host', { p_pass: H.pass, p_code: H.code, p_action: a, p_arg: arg }); H.h = h; S = h; renderHost() }
+  catch (e) { toast(e.message, 1) } finally { H.busy = false }
+}
+function autoReveal() {
+  const h = H.h; if (!H.auto || !h || h.phase !== 'question' || h.paused) return;
+  const tl = timeLeft(h); if (tl && tl.ms <= 0 && tl.pre <= 0 && !H.revealing) { H.revealing = true; setTimeout(() => { H.revealing = false }, 3000); act('reveal') }
+}
+function nextStep(h) {
+  const qs = h.questions, list = r => qs.filter(q => q.round === r && q.qtype !== 'KEYWORD');
+  const nextQ = r => list(r).find(q => !q.done && q.id !== h.q?.id);
+  const has = r => list(r).length > 0 || (r === 2 && qs.some(q => q.qtype === 'KEYWORD'));
+  const nextRound = r => { for (let x = r + 1; x <= 4; x++) if (has(x)) return x; return null };
+  const intro = r => r ? { t: `${Lt('Giới thiệu Vòng', 'Intro Round')} ${r} · ${Lt(ROUNDS[r].vi, ROUNDS[r].en)}`, a: 'intro', g: { round: r } } : { t: Lt('🏆 Công bố kết quả chung cuộc', '🏆 Final results'), a: 'final', confirm: true };
+  const kwDone = h.r2 && h.r2.kw && h.r2.kw.revealed;
+  switch (h.phase) {
+    case 'lobby': return intro(nextRound(0));
+    case 'round_intro': {
+      if (h.round === 2) return { t: Lt('Mở ô chữ Vượt chướng ngại vật', 'Show the crossword'), a: 'r2_board' };
+      const q = nextQ(h.round); return q ? { t: `${Lt('Mở câu', 'Open question')} ${q.q_no}`, a: 'open', g: { qid: q.id } } : { t: Lt('Bảng xếp hạng', 'Leaderboard'), a: 'board' };
+    }
+    case 'question': return { t: Lt('Khoá & CÔNG BỐ ĐÁP ÁN', 'Lock & REVEAL'), a: 'reveal' };
+    case 'reveal': case 'r2_board': {
+      if (h.round === 2) {
+        if (kwDone) return { t: Lt('Bảng xếp hạng', 'Leaderboard'), a: 'board' };
+        const q = nextQ(2); if (q) return { t: `${Lt('Mở hàng ngang', 'Open clue')} ${q.q_no}`, a: 'open', g: { qid: q.id } };
+        if (h.phase === 'reveal') return { t: Lt('Quay lại ô chữ', 'Back to crossword'), a: 'r2_board' };
+        return { t: Lt('🔑 CÔNG BỐ TỪ KHÓA', '🔑 REVEAL KEYWORD'), a: 'kw_reveal' };
+      }
+      const q = nextQ(h.round); return q ? { t: `${Lt('Mở câu', 'Open question')} ${q.q_no}`, a: 'open', g: { qid: q.id } } : { t: Lt('Bảng xếp hạng', 'Leaderboard'), a: 'board' };
+    }
+    case 'board': return intro(nextRound(h.round));
+    default: return null;
+  }
+}
+function renderHost() {
+  const h = H.h; if (!h) return;
+  $('#hset').textContent = h.set_name || ''; if ($('#hlang').value !== h.lang) $('#hlang').value = h.lang;
+  // danh sách câu hỏi
+  const qk = [mode(), h.q?.id, h.phase, h.questions.map(q => +q.done).join(''), h.r2?.kw?.revealed].join('|');
+  if (qk !== H.qkey) {
+    H.qkey = qk; const el = $('#hq'), st = el.scrollTop;
+    let out = '';
+    [1, 2, 3, 4].forEach(r => {
+      const qs = h.questions.filter(q => q.round === r);
+      out += `<div class="rh"><span>${r}. ${Lt(ROUNDS[r].vi, ROUNDS[r].en)}</span><button class="btn ghost sm" onclick="act('intro',{round:${r}})">▶ Intro</button></div>`;
+      if (r === 2) out += `<button class="btn ghost sm" onclick="act('r2_board')">🧩 ${L('Ô chữ', 'Crossword')}</button>`;
+      qs.forEach(q => {
+        const isKw = q.qtype === 'KEYWORD';
+        out += `<div class="qi ${q.id === h.q?.id ? 'cur' : ''} ${q.done ? 'done' : ''}"><b>${isKw ? '🔑' : q.q_no}</b><span class="tx" title="${esc(q.q_vi || q.q_en)}">${esc(q.q_vi || q.q_en)}</span>
+          ${q.image ? '🖼' : ''}${q.round === 4 ? `<span class="tag gold">${q.points}</span>` : ''}
+          ${isKw ? `<button class="btn red sm" onclick="act('kw_reveal')">${L('Công bố', 'Reveal')}</button>` : `<button class="btn sm ${q.done ? 'ghost' : ''}" onclick="openQ('${q.id}',${q.done})">${q.done ? '↺' : '▶'}</button>`}</div>`;
+      });
+    });
+    out += `<div class="rh"><span>🏁</span></div><div class="row wrap"><button class="btn ghost sm" onclick="act('board')">📊 ${L('Bảng điểm', 'Board')}</button><button class="btn ghost sm" onclick="finalQ()">🏆 Final</button><button class="btn ghost sm" onclick="act('lobby')">⌂ Lobby</button><button class="btn ghost sm" onclick="resetR2()">↺ ${L('Làm lại V2', 'Reset R2')}</button></div>`;
+    el.innerHTML = out; el.scrollTop = st;
+  }
+  // panel giữa
+  const ns = nextStep(h);
+  const mk = [mode(), h.phase, h.q?.id, h.paused, h.r2 ? h.r2.rows.map(r => +r.opened + '' + +r.revealed).join('') + h.r2.kw?.revealed + h.r2.kw?.guesses : '', ns && ns.t, h.phase === 'reveal' ? h.ver : '', H.auto].join('|');
+  if (mk !== H.mkey) {
+    H.mkey = mk;
+    const q = h.q ? { ...h.q, ...(h.questions.find(x => x.id === h.q.id) || {}) } : null; let m = '';
+    m += `<div class="panel"><div class="row wrap">${roundTag(h)}<span class="tag">${h.phase.toUpperCase()}</span>${h.paused ? `<span class="tag red">${L('TẠM DỪNG', 'PAUSED')}</span>` : ''}</div>`;
+    m += ns ? `<button class="btn lime nextbtn" style="margin-top:12px" id="hn">${esc(ns.t)} ▶</button>` : `<div class="muted" style="margin-top:12px">${L('Cuộc thi đã kết thúc. Bấm ⬇ Excel để xuất kết quả.', 'Competition finished. Use ⬇ Excel to export results.')}</div>`;
+    m += `<div class="ctrl" style="margin-top:10px">
+      <button class="btn ghost" onclick="act('${h.paused ? 'resume' : 'pause'}')" ${h.phase !== 'question' ? 'disabled' : ''}>${h.paused ? '▶ ' + Lt('Tiếp tục', 'Resume') : '❚❚ ' + Lt('Tạm dừng', 'Pause')}</button>
+      <button class="btn ghost" onclick="act('lock')" ${h.phase !== 'question' ? 'disabled' : ''}>🔒 ${L('Hết giờ', 'Time up')}</button>
+      <button class="btn ghost" onclick="act('reveal')" ${h.phase !== 'question' ? 'disabled' : ''}>✔ ${L('Công bố', 'Reveal')}</button>
+      <button class="btn ghost" onclick="act('board')">📊 ${L('Bảng điểm', 'Board')}</button></div>
+      <label class="row" style="margin-top:10px;font-size:13px"><input type="checkbox" id="hauto" ${H.auto ? 'checked' : ''}> ${L('Tự động công bố đáp án khi hết giờ', 'Auto-reveal when time is up')}</label></div>`;
+    if (q) {
+      m += `<div class="panel"><div class="row" style="gap:14px">${h.phase === 'question' ? ringHTML('hrg', 96) : ''}<div class="grow">${qtextHTML(q)}</div>
+        <div class="center">${h.phase === 'question' ? `<div class="cnt-big key" id="cnt">${h.stats.answered}/${h.stats.players}</div><div class="muted" style="font-size:12px">${L('đã trả lời', 'answered')}</div>` : ''}</div></div>
+        ${hasOpts(q) ? `<div class="opts" style="margin-top:12px">${q.opts.map((_, i) => optHTML(q, i, 'ABCD'[i] === q.answer ? 'ok' : '', 'disabled').replace('</button>', h.dist ? `<span class="cnt">${h.dist['ABCD'[i]] || 0}</span></button>` : '</button>')).join('')}</div>` : ''}
+        <div style="margin-top:10px">${L('Đáp án', 'Answer')}: <span class="key">${esc(q.answer)}${q.word ? ' – ' + esc(q.word) : ''}</span> ${!hasOpts(q) ? `<span class="muted" style="font-size:12px">(${L('chấp nhận', 'accepts')}: ${esc(h.questions.find(x => x.id === q.id)?.answer || '')})</span>` : ''}</div>
+        ${q.image ? `<div style="margin-top:10px">${imgHTML(q.image)}</div>` : ''}${explainHTML(q)}</div>`;
+    }
+    if (h.round === 2 && h.r2) {
+      m += `<div class="panel"><h3>🧩 ${L('Vượt chướng ngại vật', 'Obstacle course')}</h3>${cwHTML(h.r2, q?.id, 26)}
+        <div style="margin-top:12px">${kwHTML(h.r2.kw, 26)}</div>
+        <div class="row wrap" style="margin-top:10px"><span class="tag red">🔑 ${h.r2.kw?.guesses || 0} ${L('người đã chốt', 'guesses')}</span>
+        <span class="muted" style="font-size:13px">${L('Từ khóa', 'Keyword')}: <b class="key" style="font-size:15px">${esc(h.questions.find(x => x.qtype === 'KEYWORD')?.answer || '')}</b></span></div>
+        <div style="margin-top:10px;max-width:420px">${picHTML(h.r2)}</div></div>`;
+    }
+    if (['board', 'final', 'lobby'].includes(h.phase)) m += `<div class="panel"><h3>${L('Bảng xếp hạng', 'Leaderboard')}</h3>${lbHTML(h.board)}</div>`;
+    $('#hm').innerHTML = m;
+    const hn = $('#hn'); if (hn) hn.onclick = async () => { if (ns.confirm && !(await confirmBox(B('Công bố kết quả chung cuộc và kết thúc cuộc thi?', 'Show final results and end the competition?'), 'OK', 'lime'))) return; act(ns.a, ns.g || {}) };
+    $('#hauto').onchange = e => { H.auto = e.target.checked; H.mkey = '' };
+  }
+  // thí sinh
+  $('#hpc').textContent = `${h.stats.online}/${h.stats.players} online`;
+  const kwq = h.questions.find(x => x.qtype === 'KEYWORD');
+  $('#hp').innerHTML = h.players.map(p => {
+    const a = p.ans; const b = h.board.find(x => x.id === p.id);
+    const an = a ? `<span class="an ${a.correct === true ? 'ok' : a.correct === false ? 'bad' : ''}">${esc(String(a.answer).slice(0, 10))}${a.star ? '⭐' : ''}</span>` : (h.phase === 'question' ? '<span class="an" style="opacity:.4">…</span>' : '');
+    return `<div class="pi"><span class="dot ${p.online ? 'on' : ''}"></span><span class="nm">${esc(p.name)}</span>${h.round === 2 && p.kw_done ? '🔑' : ''}${an}<span class="key" style="font-size:14px">${b ? b.total : 0}</span><button class="x" title="kick" onclick="kick('${p.id}','${esc(p.name).replace(/'/g, '')}')">✕</button></div>`;
+  }).join('') || `<div class="muted">${L('Chưa có ai vào phòng', 'No players yet')}</div>`;
+  tick();
+}
+async function openQ(id, done) { if (done && !(await confirmBox(B('Câu này đã chấm. Mở lại sẽ XOÁ kết quả cũ của câu này. Tiếp tục?', 'This question was already scored. Reopening deletes its results. Continue?')))) return; act('open', { qid: id }) }
+async function finalQ() { if (await confirmBox(B('Công bố kết quả chung cuộc?', 'Show final results?'), 'OK', 'lime')) act('final') }
+async function resetR2() { if (await confirmBox(B('Xoá toàn bộ kết quả Vòng 2 để chơi lại vòng này?', 'Delete all Round 2 results and replay it?'))) act('reset_r2') }
+async function kick(id, n) { if (await confirmBox(B(`Mời "${n}" ra khỏi phòng? Điểm của bạn này sẽ bị xoá.`, `Remove "${n}"? Their score will be deleted.`))) act('kick', { player_id: id }) }
+function loadScript(src) { return new Promise((res, rej) => { if (window.XLSX) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s) }) }
+async function exportExcel() {
+  try {
+    await loadScript('lib/xlsx.full.min.js');
+    const r = await rpc('oly_results', { p_pass: H.pass, p_code: H.code });
+    const st = Object.fromEntries(r.stats.map(x => [x.id, x]));
+    const rows = r.board.map(b => { const x = st[b.id] || {}; const asked = r.asked || 0; const noans = Math.max(0, asked - x.correct - x.wrong);
+      return { 'Hạng / Rank': b.rk, 'Họ tên / Name': b.name, 'Tổng điểm / Total': b.total, 'V1 Khởi động': b.r1, 'V2 Vượt CNV': b.r2, 'V3 Tăng tốc': b.r3, 'V4 Về đích': b.r4,
+        'Số câu đúng / Correct': x.correct, 'Số câu sai / Wrong': x.wrong, 'Không trả lời / No answer': noans, 'Tỷ lệ đúng / Accuracy %': asked ? Math.round(100 * x.correct / asked) : 0, 'Từ khóa / Keyword': x.kw || '' } });
+    const det = r.answers.map(a => ({ 'Họ tên': a.name, 'Vòng': a.round, 'Câu': a.qtype === 'KEYWORD' ? 'Từ khóa' : a.q_no, 'Câu hỏi': a.question, 'Trả lời': a.answer, 'Đáp án': a.key,
+      'Đúng?': a.correct === true ? 'Đúng' : a.correct === false ? 'Sai' : 'Chưa chấm', 'Điểm': a.points, 'Thời gian (giây)': +(a.ms / 1000).toFixed(2), 'Ngôi sao': a.star ? '⭐' : '', 'Hàng đã mở khi chốt': a.rows_open ?? '' }));
+    const wb = XLSX.utils.book_new();
+    const w1 = XLSX.utils.json_to_sheet(rows); w1['!cols'] = [{ wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }];
+    const w2 = XLSX.utils.json_to_sheet(det); w2['!cols'] = [{ wch: 24 }, { wch: 6 }, { wch: 8 }, { wch: 60 }, { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 8 }, { wch: 12 }, { wch: 8 }, { wch: 10 }];
+    XLSX.utils.book_append_sheet(wb, w1, 'Xep_hang'); XLSX.utils.book_append_sheet(wb, w2, 'Chi_tiet');
+    XLSX.writeFile(wb, `Olympia_Meril_${r.code}.xlsx`);
+  } catch (e) { toast('Excel: ' + e.message, 1) }
+}
+
+/* ===================== ADMIN ===================== */
+const A = { pass: null, tab: 'sets', rows: null, warn: [], name: '' };
+function adminInit() {
+  document.body.className = 'admin';
+  onLang = () => adminRender();
+  A.pass = store.get('oly_pass');
+  if (!A.pass) return adminLogin();
+  rpc('oly_admin_check', { p_pass: A.pass }).then(adminRender).catch(() => adminLogin(Lt('Sai mật khẩu', 'Wrong passcode')));
+}
+function adminLogin(err) {
+  $('#app').innerHTML = `<div class="pv" style="max-width:460px;margin-top:6vh"><div class="brand"><div class="t1">ADMIN</div><div class="t2" style="font-size:64px">OLYMPIA</div></div>
+    <div class="panel card" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><label>${L('Mật khẩu Admin', 'Admin passcode')}</label><input id="ap" type="password" class="inp">${err ? `<div class="tag red">${esc(err)}</div>` : ''}
+    <button class="btn lime" id="ab">${L('ĐĂNG NHẬP', 'LOG IN')}</button></div></div>`;
+  $('#ab').onclick = async () => { const p = $('#ap').value; try { await rpc('oly_admin_check', { p_pass: p }); A.pass = p; store.set('oly_pass', p); adminRender() } catch (e) { adminLogin(Lt('Sai mật khẩu', 'Wrong passcode')) } };
+  $('#ap').onkeydown = e => { if (e.key === 'Enter') $('#ab').click() };
+}
+async function adminRender() {
+  const tabs = [['sets', L('Bộ câu hỏi', 'Question sets')], ['import', L('Nhập Excel', 'Import Excel')], ['gallery', L('Thư viện hình', 'Image library')], ['pass', L('Đổi mật khẩu', 'Passcode')]];
+  let h = `<div class="bar"><div class="logo">OLYMPIA<small>ADMIN</small></div><div class="grow"></div><a class="btn lime sm" href="?p=host">🎤 ${L('Trang MC', 'Host page')}</a>${langSwitch()}<button class="btn ghost sm" onclick="store.set('oly_pass','');location.reload()">⎋</button></div>
+    <div class="av"><div class="tabs">${tabs.map(([k, t]) => `<button class="btn ghost sm ${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminRender()">${t}</button>`).join('')}</div><div id="ac"></div></div>`;
+  $('#app').innerHTML = h;
+  const c = $('#ac');
+  if (A.tab === 'sets') {
+    const sets = await rpc('oly_admin_sets', { p_pass: A.pass });
+    c.innerHTML = `<div class="panel"><table class="t"><tr><th>${L('Tên bộ', 'Name')}</th><th>V1</th><th>V2</th><th>🔑</th><th>V3</th><th>V4</th><th></th></tr>
+      ${sets.map(s => `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:11px">${new Date(s.created_at).toLocaleString()}</div></td><td>${s.r1}</td><td>${s.r2}</td><td>${s.kw}</td><td>${s.r3}</td><td>${s.r4}</td>
+        <td class="row"><button class="btn sm" onclick="adminView('${s.id}')">👁</button><button class="btn red sm" onclick="adminDel('${s.id}','${esc(s.name).replace(/'/g, '')}')">🗑</button></td></tr>`).join('')}</table>
+      ${sets.length ? '' : `<div class="muted">${L('Chưa có bộ câu hỏi nào.', 'No question sets yet.')}</div>`}</div><div id="aview"></div>`;
+  } else if (A.tab === 'import') {
+    c.innerHTML = `<div class="panel"><h3>1. ${L('Tải file mẫu, điền câu hỏi', 'Download the template and fill it in')}</h3>
+      <a class="btn sm" href="Mau_cau_hoi_Olympia.xlsx" download>⬇ Mau_cau_hoi_Olympia.xlsx</a>
+      <div class="muted" style="margin-top:8px;font-size:13px">${L('Cột Hinh / Hinh_sau: tên file trong Thư viện hình (vd: sandwich_design.jpg) hoặc link https://…', 'Image columns: a file name from the image library (e.g. sandwich_design.jpg) or an https:// link')}</div></div>
+      <div class="panel"><h3>2. ${L('Chọn file Excel', 'Choose the Excel file')}</h3><input type="file" id="af" accept=".xlsx,.xls,.csv" class="inp"></div><div id="apv"></div>`;
+    $('#af').onchange = adminParse;
+    if (A.rows) adminPreview();
+  } else if (A.tab === 'gallery') {
+    c.innerHTML = `<div class="panel"><div class="muted" style="margin-bottom:10px">${L('Bấm vào hình để copy tên file, dán vào cột Hinh / Hinh_sau trong Excel.', 'Click an image to copy its file name into the Excel Hinh / Hinh_sau column.')}</div>
+      <div class="gal">${IMG_LIST.map(n => `<div class="g" onclick="navigator.clipboard&&navigator.clipboard.writeText('${n}');toast('${n} ✓')"><img src="img/${n}" loading="lazy"><div>${n}</div></div>`).join('')}</div></div>`;
+  } else if (A.tab === 'pass') {
+    c.innerHTML = `<div class="panel" style="max-width:460px;display:flex;flex-direction:column;gap:10px"><label>${L('Mật khẩu mới (≥ 6 ký tự)', 'New passcode (≥ 6 chars)')}</label><input id="anp" class="inp" type="password"><button class="btn lime" id="anb">${L('Lưu', 'Save')}</button></div>`;
+    $('#anb').onclick = async () => { try { await rpc('oly_admin_pass', { p_pass: A.pass, p_new: $('#anp').value }); A.pass = $('#anp').value; store.set('oly_pass', A.pass); toast('✓') } catch (e) { toast(e.message, 1) } };
+  }
+}
+async function adminView(id) {
+  const qs = await rpc('oly_admin_questions', { p_pass: A.pass, p_set: id });
+  $('#aview').innerHTML = `<div class="panel">${qsTable(qs.map(q => ({ ...q, opts: q.opts })))}</div>`;
+}
+async function adminDel(id, n) { if (await confirmBox(B(`Xoá bộ "${n}" và các phòng thi dùng bộ này?`, `Delete set "${n}" and its rooms?`))) { try { await rpc('oly_admin_delete_set', { p_pass: A.pass, p_set: id }); adminRender() } catch (e) { toast(e.message, 1) } } }
+const nk = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+const COLMAP = { vong: 'round', round: 'round', stt: 'no', no: 'no', loai: 'type', type: 'type', cauhoivn: 'q_vi', cauhoien: 'q_en', avn: 'a_vi', aen: 'a_en', bvn: 'b_vi', ben: 'b_en', cvn: 'c_vi', cen: 'c_en', dvn: 'd_vi', den: 'd_en',
+  dapan: 'answer', answer: 'answer', diem: 'points', points: 'points', giay: 'seconds', seconds: 'seconds', hinh: 'image', image: 'image', hinhsau: 'image_after', imageafter: 'image_after',
+  giaithichvn: 'explain_vi', giaithichen: 'explain_en', vitrichukhoa: 'kw_pos' };
+async function adminParse(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    await loadScript('lib/xlsx.full.min.js');
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames.find(n => nk(n).includes('cauhoi') || nk(n).includes('question')) || wb.SheetNames[0]];
+    const raw = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+    const rows = [];
+    raw.forEach(r => {
+      const o = {}; Object.keys(r).forEach(k => { const m = COLMAP[nk(k)]; if (m) o[m] = String(r[k]).trim() });
+      if (!o.round || !(o.q_vi || o.q_en || o.answer)) return;
+      const opts = ['a', 'b', 'c', 'd'].map(x => ({ vi: o[x + '_vi'] || '', en: o[x + '_en'] || '' })).filter(x => x.vi || x.en);
+      rows.push({ round: +o.round, no: o.no ? +o.no : '', type: (o.type || (+o.round === 2 ? 'ROW' : (opts.length ? 'MC' : 'TEXT'))).toUpperCase(), q_vi: o.q_vi || '', q_en: o.q_en || '', opts,
+        answer: o.answer || '', points: o.points || '', seconds: o.seconds || '', image: o.image || '', image_after: o.image_after || '', explain_vi: o.explain_vi || '', explain_en: o.explain_en || '', kw_pos: o.kw_pos || '' });
+    });
+    A.rows = rows; A.name = f.name.replace(/\.(xlsx|xls|csv)$/i, ''); adminPreview();
+  } catch (err) { toast('Excel: ' + err.message, 1) }
+}
+function validate(rows) {
+  const w = [];
+  const cnt = r => rows.filter(x => x.round === r && x.type !== 'KEYWORD').length;
+  [[1, 8], [3, 5], [4, 5]].forEach(([r, n]) => { if (cnt(r) !== n) w.push(`Vòng ${r}: ${cnt(r)} câu (khuyến nghị ${n}) / Round ${r}: ${cnt(r)} questions (recommended ${n})`) });
+  if (cnt(2) !== 4) w.push(`Vòng 2: ${cnt(2)} hàng ngang (khuyến nghị 4) / Round 2: ${cnt(2)} clues (recommended 4)`);
+  const kw = rows.filter(x => x.type === 'KEYWORD'); if (kw.length !== 1) w.push(`Vòng 2 cần đúng 1 dòng KEYWORD (đang có ${kw.length}) / Round 2 needs exactly one KEYWORD row`);
+  rows.forEach((x, i) => {
+    const id = `V${x.round} câu ${x.no || i + 1}`;
+    if (![1, 2, 3, 4].includes(x.round)) w.push(`${id}: Vòng phải là 1–4`);
+    if (!['MC', 'TEXT', 'ROW', 'KEYWORD'].includes(x.type)) w.push(`${id}: Loai phải là MC / TEXT / ROW / KEYWORD`);
+    if ((x.type === 'ROW' || x.type === 'KEYWORD') && x.round !== 2) w.push(`${id}: ROW/KEYWORD chỉ dùng cho Vòng 2`);
+    if (x.round === 2 && x.type === 'MC') w.push(`${id}: Vòng 2 dùng ROW (hàng ngang) hoặc KEYWORD`);
+    if (!x.answer) w.push(`${id}: thiếu đáp án`);
+    if (x.type !== 'MC' && x.opts.length && !/^[A-Da-d]$/.test(x.answer)) w.push(`${id}: có phương án thì Dap_an phải là A/B/C/D`);
+    if (x.type === 'MC') { if (x.opts.length < 2) w.push(`${id}: cần ít nhất 2 phương án`); if (!'ABCD'.slice(0, x.opts.length).includes(x.answer.toUpperCase()) || x.answer.length !== 1) w.push(`${id}: đáp án MC phải là A/B/C/D`) }
+    [x.image, x.image_after].forEach(im => { if (im && !/^https?:/.test(im) && !IMG_LIST.includes(im)) w.push(`${id}: không thấy hình "${im}" trong thư viện`) });
+    if (x.round === 4 && !x.points) w.push(`${id}: Vòng 4 nên ghi Diem (10/20/30) – mặc định 20`);
+  });
+  return w;
+}
+function qsTable(rows) {
+  return `<table class="t"><tr><th>V</th><th>#</th><th>${L('Loại', 'Type')}</th><th>${L('Câu hỏi', 'Question')}</th><th>${L('Phương án', 'Options')}</th><th>${L('Đáp án', 'Key')}</th><th>${L('Điểm', 'Pts')}</th><th>⏱</th><th>${L('Hình', 'Img')}</th></tr>
+    ${rows.map(x => `<tr><td>${x.round}</td><td>${x.no ?? x.q_no ?? ''}</td><td>${x.type || x.qtype}</td><td>${B(x.q_vi, x.q_en)}</td><td style="font-size:12px">${(x.opts || []).map((o, i) => `<div><b>${'ABCD'[i]}.</b> ${esc(o.vi)}${o.en && o.en !== o.vi ? ' / <i>' + esc(o.en) + '</i>' : ''}</div>`).join('')}</td>
+      <td class="key" style="font-size:14px">${esc(x.answer)}</td><td>${x.points || ''}</td><td>${x.seconds || ''}</td><td>${x.image ? `<img class="thumb" src="${esc(imgUrl(x.image))}" onclick="zoom(this.src)">` : ''}${x.image_after ? `<img class="thumb" src="${esc(imgUrl(x.image_after))}" onclick="zoom(this.src)">` : ''}</td></tr>`).join('')}</table>`;
+}
+function adminPreview() {
+  const w = validate(A.rows);
+  $('#apv').innerHTML = `<div class="panel"><h3>3. ${L('Kiểm tra & nhập', 'Check & import')} (${A.rows.length} ${L('dòng', 'rows')})</h3>
+    ${w.length ? `<div class="explain" style="border-color:var(--red);background:rgba(232,32,44,.1);margin-bottom:10px">${w.map(x => `<div class="warnrow">⚠ ${esc(x)}</div>`).join('')}</div>` : `<div class="tag lime" style="margin-bottom:10px">✓ ${L('Hợp lệ', 'Valid')}</div>`}
+    <div class="row wrap"><input id="an" class="inp" style="max-width:420px" value="${esc(A.name)}" placeholder="${Lt('Tên bộ câu hỏi', 'Set name')}"><button class="btn lime" id="ai">⬆ ${L('NHẬP VÀO HỆ THỐNG', 'IMPORT')}</button></div>
+    <div class="muted" style="font-size:12px;margin:6px 0 12px">${L('Trùng tên sẽ GHI ĐÈ bộ cũ (và xoá các phòng chưa chơi của bộ đó).', 'Same name REPLACES the old set (and its rooms).')}</div>${qsTable(A.rows)}</div>`;
+  $('#ai').onclick = async () => {
+    const name = $('#an').value.trim(); if (!name) return toast(Lt('Nhập tên bộ', 'Enter a name'), 1);
+    if (w.some(x => /thiếu đáp án|A\/B\/C\/D|MC \/ TEXT|1–4|ROW\/KEYWORD chỉ/.test(x)) && !(await confirmBox(B('File còn lỗi. Vẫn nhập?', 'There are errors. Import anyway?')))) return;
+    try { const r = await rpc('oly_admin_import', { p_pass: A.pass, p_name: name, p_rows: A.rows, p_replace: true }); toast(`✓ ${r.count} ${Lt('câu đã nhập', 'questions imported')}`); A.rows = null; A.tab = 'sets'; adminRender() } catch (e) { toast(errT(e.message), 1) }
+  };
+}
+
+/* ===================== START ===================== */
+({ host: hostInit, screen: screenInit, admin: adminInit }[PAGE] || playerInit)();
+</script>
+</body>
+</html>
