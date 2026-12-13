@@ -65,6 +65,9 @@ body.screen #stage .wall,body.screen #stage .stars,body.screen #stage .icons{dis
 .mlogo{height:clamp(26px,4.4vh,54px);width:auto;display:block;filter:drop-shadow(0 0 10px rgba(110,225,255,.55))}
 .sv .top .mplate{padding:.7vh 1.1vw;border-radius:10px;background:rgba(255,255,255,.1);border:1.5px solid rgba(160,225,255,.55);box-shadow:0 0 18px rgba(39,215,255,.35),inset 0 0 14px rgba(39,215,255,.18)}
 body.screen .sv{padding-bottom:calc(var(--stg,0vh) + 1.2vh)}
+body.screen .sv .qtext{font-size:clamp(17px,min(2.5vw,3.1vh),44px)}
+body.screen .sv .opts.long .opt{padding:4px 12px 4px 8px}
+body.screen .sv .opts{gap:1vh 1.4vw}
 body.screen .sv .qimg{max-height:calc(50vh - var(--stg,0vh))}
 body.screen .sv .side .explain{max-height:none;flex:0 0 auto;overflow:visible}
 body.screen .sv .side .panel{max-height:calc(36vh - var(--stg,0vh)*.7)}
@@ -609,6 +612,7 @@ function cwHTML(r2, curId, c = 34) {
 function kwHTML(kw, c = 34) {
   if (!kw) return '';
   const a = kw.revealed && kw.answer ? kw.answer.toUpperCase() : null;
+  if (!a && hasOpts(kw)) return '';
   let html = '';
   if (a) html = a.split('').map(ch => ch === ' ' ? '<span class="sp"></span>' : `<span>${esc(ch)}</span>`).join('');
   else html = Array.from({ length: kw.len }, () => '<span>?</span>').join('');
@@ -788,7 +792,7 @@ function playerKwBox(s, me) {
   if (kw.revealed) return '';
   if (me.kw_done) return `<div class="panel card center"><div class="muted">${L('Từ khóa bạn đã chốt', 'Your keyword guess')}</div><div class="locked"><div class="big" style="font-size:28px">${esc((me.kw_answer || '').toUpperCase())}</div>${hasOpts(kw) ? `<div style="font-weight:800">${esc(optText(kw, me.kw_answer))}</div>` : ''}</div></div>`;
   if (hasOpts(kw)) return `<div class="panel card" style="border-color:#ff9aa0;display:flex;flex-direction:column;gap:10px">
-    <div class="row"><span class="tag red">🔑 ${L('TỪ KHÓA', 'KEYWORD')}</span><span class="muted">${kw.len} ${L('chữ cái', 'letters')}</span></div>${kwHTML(kw, 24)}
+    <div class="row"><span class="tag red">🔑 ${L('TỪ KHÓA', 'KEYWORD')}</span></div>
     <div class="muted" style="font-size:13px">${L('Bấm chọn từ khóa (chỉ 1 lần)', 'Tap to lock your keyword (once)')}</div>
     <div class="opts">${kw.opts.map((_, i) => optHTML(kw, i, 'kwo', '')).join('')}</div></div>`;
   return `<div class="panel card" style="border-color:#ff9aa0;display:flex;flex-direction:column;gap:10px">
@@ -967,12 +971,12 @@ function renderScreen(force) {
     const right = `${q.round === 4 ? `<span class="tag gold" style="font-size:18px">${q.points} ${L('ĐIỂM', 'PTS')}</span>` : ''}`;
     h += sTop(s, right);
     if (q.qtype === 'ROW') {
-      h += `<div class="main"><div class="qbox"><div class="panel" style="padding:2.2vh 2vw">${cwHTML(s.r2, q.id, Math.min(44, Math.floor(innerWidth / 40)))}</div>
-        <div class="panel" style="padding:2vh 2vw"><div class="row" style="margin-bottom:8px"><span class="tag lime">${L('HÀNG NGANG', 'CLUE')} ${q.q_no}</span><span class="tag">${q.len} ${L('chữ cái', 'letters')}</span></div>${qtextHTML(q)}
+      h += `<div class="main"><div class="qbox"><div class="panel" style="padding:1.2vh 2vw">${cwHTML(s.r2, q.id, Math.min(44, Math.floor(innerWidth / 40), Math.floor(innerHeight / 30)))}</div>
+        <div class="panel" style="padding:1.4vh 2vw"><div class="row" style="margin-bottom:8px"><span class="tag lime">${L('HÀNG NGANG', 'CLUE')} ${q.q_no}</span><span class="tag">${q.len} ${L('chữ cái', 'letters')}</span></div>${qtextHTML(q)}
         ${rev && !hasOpts(q) ? `<div class="key" style="font-size:clamp(28px,3vw,56px);margin-top:10px">${esc(q.word || q.answer)}</div>` : ''}</div>
         ${hasOpts(q) ? `<div class="opts long">${q.opts.map((_, i) => { const kk = 'ABCD'[i]; const n = rev && s.dist ? (s.dist[kk] || 0) : null; return optHTML(q, i, rev ? (kk === q.answer ? 'ok' : 'dim') : '', 'disabled').replace('</button>', n !== null ? `<span class="cnt">${n}</span></button>` : '</button>') }).join('')}</div>` : ''}</div>
         <div class="side">${rev ? '' : `<div class="row" style="justify-content:center;gap:2vw">${ringHTML('rg', Math.min(220, innerHeight * .24))}<div class="center"><div class="cnt-big" id="cnt">${s.stats.answered}/${s.stats.players}</div><div class="muted">${L('đã trả lời', 'answered')}</div></div></div>`}
-        ${picHTML(s.r2)}<div class="center"><span class="tag red" style="font-size:16px">🔑 ${L('Từ khóa', 'Keyword')}: ${s.r2.kw ? s.r2.kw.len : '?'} ${L('chữ cái', 'letters')} · ${s.r2.kw ? s.r2.kw.guesses : 0} ${L('người đã chốt', 'guesses')}</span></div>
+        ${picHTML(s.r2)}<div class="center"><span class="tag red" style="font-size:16px">🔑 ${L('Từ khóa', 'Keyword')}: ${s.r2.kw && !hasOpts(s.r2.kw) ? s.r2.kw.len + ' ' + L('chữ cái', 'letters') + ' · ' : ''}${s.r2.kw ? s.r2.kw.guesses : 0} ${L('người đã chốt', 'guesses')}</span></div>
         ${rev ? fastHTML(s, q) : ''}</div></div>`;
     } else {
       const hasImg = !!(rev && q.image_after) || !!q.image;
